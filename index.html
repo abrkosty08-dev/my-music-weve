@@ -119,12 +119,14 @@
         }
 
         .library-list::-webkit-scrollbar,
-        .main-area::-webkit-scrollbar {
+        .main-area::-webkit-scrollbar,
+        .search-results-dropdown::-webkit-scrollbar {
             width: 6px;
         }
 
         .library-list::-webkit-scrollbar-thumb,
-        .main-area::-webkit-scrollbar-thumb {
+        .main-area::-webkit-scrollbar-thumb,
+        .search-results-dropdown::-webkit-scrollbar-thumb {
             background: #2c2c32;
             border-radius: 3px;
         }
@@ -249,12 +251,17 @@
         }
 
         .top-header {
-            padding: 28px 36px 10px 36px;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
+            padding: 24px 36px 10px 36px;
+            display: grid;
+            grid-template-columns: minmax(170px, 1fr) minmax(220px, 420px) minmax(140px, 1fr);
+            align-items: center;
+            gap: 20px;
             position: relative;
-            z-index: 10;
+            z-index: 15;
+        }
+
+        .title-block {
+            min-width: 0;
         }
 
         .title-block h1 {
@@ -262,18 +269,199 @@
             font-weight: 700;
             color: #ffffff;
             margin-bottom: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .title-block p {
             font-size: 13px;
             color: #7e7e82;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Поиск сверху по середине */
+        .center-search-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            justify-self: center;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            height: 40px;
+            padding: 0 14px;
+            background-color: #16161a;
+            border: 1px solid #26262d;
+            border-radius: 20px;
+            transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+        }
+
+        .search-box:focus-within {
+            background-color: #1b1b20;
+            border-color: #464652;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
+        }
+
+        .search-icon {
+            color: #8e8e93;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box:focus-within .search-icon {
+            color: #ffffff;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #ffffff;
+            font-size: 13px;
+        }
+
+        .search-input::placeholder {
+            color: #787880;
+        }
+
+        .search-clear-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: #8e8e93;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1;
+            padding: 2px 4px;
+            border-radius: 50%;
+            transition: color 0.15s, background-color 0.15s;
+        }
+
+        .search-clear-btn.visible {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-clear-btn:hover {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .search-results-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            max-height: 300px;
+            overflow-y: auto;
+            background-color: #18181d;
+            border: 1px solid #2b2b34;
+            border-radius: 12px;
+            padding: 6px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+            z-index: 40;
+        }
+
+        .search-results-dropdown.visible {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+
+        .search-result-item:hover {
+            background-color: #23232b;
+        }
+
+        .search-result-meta {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .search-result-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .search-result-sub {
+            font-size: 11px;
+            color: #8e8e93;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .search-result-tag {
+            font-size: 11px;
+            color: #a1a1aa;
+            background-color: #24242c;
+            padding: 3px 8px;
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .search-empty-state {
+            padding: 16px 12px;
+            text-align: center;
+            font-size: 12px;
+            color: #8e8e93;
         }
 
         .top-controls {
             display: flex;
             align-items: center;
+            justify-content: flex-end;
             gap: 16px;
             position: relative;
+        }
+
+        @media (max-width: 980px) {
+            .top-header {
+                grid-template-columns: 1fr auto;
+                grid-template-areas:
+                    "title controls"
+                    "search search";
+                row-gap: 14px;
+            }
+
+            .title-block {
+                grid-area: title;
+            }
+
+            .top-controls {
+                grid-area: controls;
+            }
+
+            .center-search-wrap {
+                grid-area: search;
+                max-width: none;
+            }
         }
 
         .icon-btn {
@@ -895,6 +1083,33 @@
                     <p id="now-playing-subtitle">Персональная подборка треков и рекомендаций для вас</p>
                 </div>
 
+                <!-- ПОИСК СВЕРХУ ПО СЕРЕДИНЕ -->
+                <div class="center-search-wrap" id="center-search-wrap">
+                    <div class="search-box">
+                        <span class="search-icon" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </span>
+                        <input
+                            type="search"
+                            class="search-input"
+                            id="center-search-input"
+                            placeholder="Поиск треков, артистов, миксов..."
+                            autocomplete="off"
+                        >
+                        <button
+                            type="button"
+                            class="search-clear-btn"
+                            id="search-clear-btn"
+                            title="Очистить"
+                            aria-label="Очистить поиск"
+                        >✕</button>
+                    </div>
+                    <div class="search-results-dropdown" id="search-results-dropdown"></div>
+                </div>
+
                 <div class="top-controls">
                     <button class="icon-btn" id="settings-btn" title="Настройки">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -1158,6 +1373,8 @@
                 tabPlaylists: 'Плейлисты',
                 tabAlbums: 'Альбомы',
                 tabArtists: 'Исполнители',
+                searchPlaceholder: 'Поиск треков, артистов, миксов...',
+                searchNoResults: 'Ничего не найдено',
                 emptyLibTitle: 'Здесь пока пусто',
                 emptyLibDesc: 'Нажми «+ Сохранить», чтобы добавить треки в этот список',
                 mainTitle: 'Моя волна',
@@ -1194,6 +1411,8 @@
                 tabPlaylists: 'Playlists',
                 tabAlbums: 'Albums',
                 tabArtists: 'Artists',
+                searchPlaceholder: 'Search tracks, artists, mixes...',
+                searchNoResults: 'Nothing found',
                 emptyLibTitle: 'Nothing here yet',
                 emptyLibDesc: 'Click "+ Save" to add tracks to this list',
                 mainTitle: 'My Wave',
@@ -1230,6 +1449,8 @@
                 tabPlaylists: 'Playlist',
                 tabAlbums: 'Album',
                 tabArtists: 'Artisti',
+                searchPlaceholder: 'Cerca brani, artisti, mix...',
+                searchNoResults: 'Nessun risultato',
                 emptyLibTitle: 'Qui è ancora vuoto',
                 emptyLibDesc: 'Clicca su "+ Salva" per aggiungere brani a questa lista',
                 mainTitle: 'La mia onda',
@@ -1268,7 +1489,7 @@
         }
 
         /* ==========================================
-           1. ДАННЫЕ, ПЛЕЕР И НАСТРОЙКИ ВОЛНЫ
+           1. ДАННЫЕ, ПОИСК, ПЛЕЕР И НАСТРОЙКИ ВОЛНЫ
            ========================================== */
         const defaultWaveConfig = {
             color: '#ffffff',
@@ -1288,6 +1509,7 @@
         let sessionUrls = {};
         let currentTab = 'all';
         let currentPlayingId = null;
+        let searchQuery = '';
         let isActive = false;
         let isShuffle = false;
         let isRepeat = false;
@@ -1308,6 +1530,11 @@
         const quickCardsEl = document.getElementById('quick-cards');
         const bestMixesGrid = document.getElementById('best-mixes-grid');
         const forYouGrid = document.getElementById('for-you-grid');
+
+        const centerSearchWrap = document.getElementById('center-search-wrap');
+        const centerSearchInput = document.getElementById('center-search-input');
+        const searchClearBtn = document.getElementById('search-clear-btn');
+        const searchResultsDropdown = document.getElementById('search-results-dropdown');
 
         const settingsBtn = document.getElementById('settings-btn');
         const settingsPopover = document.getElementById('settings-popover');
@@ -1349,8 +1576,94 @@
             waveSettingsBtn.classList.remove('open');
         }
 
+        function hideSearchDropdown() {
+            searchResultsDropdown.classList.remove('visible');
+        }
+
+        function renderSearchDropdown() {
+            const q = searchQuery.trim().toLowerCase();
+            searchClearBtn.classList.toggle('visible', searchQuery.length > 0);
+
+            if (!q) {
+                hideSearchDropdown();
+                return;
+            }
+
+            const uniqueMap = new Map();
+            [...savedItems, ...listenedHistory].forEach(item => {
+                if (!uniqueMap.has(item.id)) {
+                    uniqueMap.set(item.id, item);
+                }
+            });
+
+            const matches = Array.from(uniqueMap.values()).filter(item =>
+                item.title.toLowerCase().includes(q) ||
+                item.artist.toLowerCase().includes(q)
+            );
+
+            searchResultsDropdown.innerHTML = '';
+            if (matches.length === 0) {
+                const emptyDiv = document.createElement('div');
+                emptyDiv.className = 'search-empty-state';
+                emptyDiv.textContent = t('searchNoResults');
+                searchResultsDropdown.appendChild(emptyDiv);
+            } else {
+                const frag = document.createDocumentFragment();
+                matches.slice(0, 8).forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = 'search-result-item';
+                    row.innerHTML = `
+                        <div class="search-result-meta">
+                            <div class="search-result-title">${item.title}</div>
+                            <div class="search-result-sub">${item.artist}</div>
+                        </div>
+                        <span class="search-result-tag">${getCategoryLabel(item.category)}</span>
+                    `;
+                    row.addEventListener('click', () => {
+                        playSavedItem(item);
+                        hideSearchDropdown();
+                    });
+                    frag.appendChild(row);
+                });
+                searchResultsDropdown.appendChild(frag);
+            }
+
+            searchResultsDropdown.classList.add('visible');
+        }
+
+        centerSearchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderLibrary();
+            renderHistoryShelves();
+            renderSearchDropdown();
+        });
+
+        centerSearchInput.addEventListener('focus', () => {
+            if (searchQuery.trim()) {
+                renderSearchDropdown();
+            }
+        });
+
+        centerSearchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                hideSearchDropdown();
+                centerSearchInput.blur();
+            }
+        });
+
+        searchClearBtn.addEventListener('click', () => {
+            searchQuery = '';
+            centerSearchInput.value = '';
+            searchClearBtn.classList.remove('visible');
+            hideSearchDropdown();
+            renderLibrary();
+            renderHistoryShelves();
+            centerSearchInput.focus();
+        });
+
         settingsBtn.addEventListener('click', (e) => {
             e.stopPropagation();
+            hideSearchDropdown();
             const willOpen = !settingsPopover.classList.contains('visible');
             closePopovers();
             if (willOpen) {
@@ -1361,6 +1674,7 @@
 
         waveSettingsBtn.addEventListener('click', (e) => {
             e.stopPropagation();
+            hideSearchDropdown();
             const willOpen = !wavePopover.classList.contains('visible');
             closePopovers();
             if (willOpen) {
@@ -1373,6 +1687,9 @@
             if (!settingsPopover.contains(e.target) && !settingsBtn.contains(e.target) &&
                 !wavePopover.contains(e.target) && !waveSettingsBtn.contains(e.target)) {
                 closePopovers();
+            }
+            if (!centerSearchWrap.contains(e.target)) {
+                hideSearchDropdown();
             }
         });
 
@@ -1469,6 +1786,7 @@
             document.getElementById('t-tab-playlists').textContent = t('tabPlaylists');
             document.getElementById('t-tab-albums').textContent = t('tabAlbums');
             document.getElementById('t-tab-artists').textContent = t('tabArtists');
+            centerSearchInput.placeholder = t('searchPlaceholder');
             document.getElementById('t-main-title').textContent = t('mainTitle');
             document.getElementById('t-lang-label').textContent = t('langLabel');
             document.getElementById('t-wave-title').textContent = t('waveTitle');
@@ -1498,6 +1816,9 @@
 
             renderLibrary();
             renderHistoryShelves();
+            if (searchResultsDropdown.classList.contains('visible')) {
+                renderSearchDropdown();
+            }
         }
 
         document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1535,6 +1856,9 @@
 
             localStorage.setItem('mySavedMusic', JSON.stringify(savedItems));
             renderLibrary();
+            if (searchQuery.trim()) {
+                renderSearchDropdown();
+            }
             saveInput.value = '';
         });
 
@@ -1545,16 +1869,19 @@
         }
 
         function renderLibrary() {
+            const q = searchQuery.trim().toLowerCase();
             const filtered = savedItems.filter(item => {
-                if (currentTab === 'all') return true;
-                return item.category === currentTab;
+                const tabMatch = currentTab === 'all' || item.category === currentTab;
+                if (!tabMatch) return false;
+                if (!q) return true;
+                return item.title.toLowerCase().includes(q) || item.artist.toLowerCase().includes(q);
             });
 
             if (filtered.length === 0) {
                 libraryList.innerHTML = `
                     <div class="library-empty">
-                        <p>${t('emptyLibTitle')}</p>
-                        <span>${t('emptyLibDesc')}</span>
+                        <p>${q ? t('searchNoResults') : t('emptyLibTitle')}</p>
+                        ${q ? '' : `<span>${t('emptyLibDesc')}</span>`}
                     </div>
                 `;
             } else {
@@ -1592,6 +1919,9 @@
                         }
                         renderLibrary();
                         renderHistoryShelves();
+                        if (searchQuery.trim()) {
+                            renderSearchDropdown();
+                        }
                     });
 
                     frag.appendChild(div);
@@ -1601,10 +1931,18 @@
         }
 
         function renderHistoryShelves() {
+            const q = searchQuery.trim().toLowerCase();
+            const sourceHistory = q
+                ? listenedHistory.filter(item =>
+                    item.title.toLowerCase().includes(q) ||
+                    item.artist.toLowerCase().includes(q)
+                )
+                : listenedHistory;
+
             const quickFrag = document.createDocumentFragment();
             for (let idx = 0; idx < 6; idx++) {
                 const card = document.createElement('div');
-                const item = listenedHistory[idx];
+                const item = sourceHistory[idx];
                 if (item) {
                     card.className = 'empty-card filled';
                     card.innerHTML = `<strong style="font-size:13px; margin-bottom:4px;">${item.title}</strong><span style="font-size:11px; color:#8e8e93;">${item.artist}</span>`;
@@ -1619,7 +1957,7 @@
 
             const bestFrag = document.createDocumentFragment();
             for (let i = 0; i < 6; i++) {
-                const item = listenedHistory[i];
+                const item = sourceHistory[i];
                 const card = document.createElement('div');
                 if (item) {
                     const accent = badgeColors[i % badgeColors.length];
@@ -1645,7 +1983,7 @@
 
             const forYouFrag = document.createDocumentFragment();
             for (let i = 0; i < 6; i++) {
-                const item = listenedHistory[i];
+                const item = sourceHistory[i];
                 const card = document.createElement('div');
                 if (item) {
                     const accent = badgeColors[(i + 2) % badgeColors.length];
