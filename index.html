@@ -2815,7 +2815,7 @@ focusBtn.addEventListener('click', () => {
                 getCurrentTrack: getCurrentTrack,
                 serverFetch: async function (path) {
                     var autoBase = /(^|\.)vercel\.app$/i.test(window.location.hostname) ? window.location.origin : '';
-                    var base = (localStorage.getItem('mw_api_base_url') || autoBase).replace(/\/$/, '');
+                    var base = (autoBase || localStorage.getItem('mw_api_base_url') || '').replace(/\/$/, '');
                     if (!base) throw new Error(pt('serverMissing'));
                     var response = await fetch(base + path, { headers: { accept: 'application/json' } });
                     var data = await response.json();
@@ -3193,7 +3193,7 @@ focusBtn.addEventListener('click', () => {
             var serverButton = managerOverlay.querySelector('.mw-plugin-server-connect');
             serverButton.addEventListener('click', async function () {
                 var defaultApiBase = /(^|\.)vercel\.app$/i.test(window.location.hostname) ? window.location.origin : '';
-                var value = window.prompt(pt('serverPrompt'), localStorage.getItem('mw_api_base_url') || defaultApiBase);
+                var value = window.prompt(pt('serverPrompt'), defaultApiBase || localStorage.getItem('mw_api_base_url') || '');
                 if (value === null) return;
                 value = value.trim().replace(/\/$/, '');
                 if (!/^https?:\/\//i.test(value)) { setStatus(pt('serverFailed') + ' Invalid URL.', true); return; }
