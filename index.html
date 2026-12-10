@@ -1918,29 +1918,27 @@
 
         function addRemoteArtist(artist) {
             var item = addRemoteLibraryItem({
-                id: 'musicbrainz-artist-' + artist.id,
+                id: 'deezer-artist-' + artist.id,
                 title: artist.name || 'Unknown artist',
-                artist: [artist.type, artist.country, artist.disambiguation].filter(Boolean).join(' · ') || 'MusicBrainz',
+                artist: artist.nb_fan ? Number(artist.nb_fan).toLocaleString() + ' fans · Deezer' : 'Deezer',
                 category: 'artist'
             });
             activateLibraryTab('artist');
             subtitleEl.textContent = item.title + ' — ' + t('searchAddArtist');
+            if (artist.link) window.open(artist.link, '_blank', 'noopener,noreferrer');
         }
 
         function addRemoteAlbum(release) {
-            var credits = Array.isArray(release['artist-credit'])
-                ? release['artist-credit'].map(function (part) {
-                    return typeof part === 'string' ? part : (part.name || (part.artist && part.artist.name) || '');
-                }).join('').trim()
-                : '';
+            var artistName = release.artist && release.artist.name ? release.artist.name : 'Deezer';
             var item = addRemoteLibraryItem({
-                id: 'musicbrainz-release-' + release.id,
+                id: 'deezer-album-' + release.id,
                 title: release.title || 'Unknown album',
-                artist: credits || (release.date || 'MusicBrainz'),
+                artist: [artistName, release.release_date || release.record_type].filter(Boolean).join(' · '),
                 category: 'album'
             });
             activateLibraryTab('album');
             subtitleEl.textContent = item.title + ' — ' + t('searchAddAlbum');
+            if (release.link) window.open(release.link, '_blank', 'noopener,noreferrer');
         }
 
         function addAndPlayRemoteTrack(track) {
