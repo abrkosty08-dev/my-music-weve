@@ -1060,3 +1060,29 @@ body[data-theme="sunset"] { --mw-plugin-surface:#2a1b24; --mw-plugin-card:#39232
   .mw-plugin-card { align-items:flex-start; flex-wrap:wrap; }
   .mw-plugin-actions { margin-left:0; width:100%; justify-content:flex-end; }
 }
+
+/* MY WAVE PARTICLES — confined to the main page area, never the media library */
+.main-area > .mw-wave-particles-canvas {
+  position: sticky;
+  top: 0;
+  align-self: stretch;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
+  flex: 0 0 100vh;
+  margin-bottom: -100vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .76;
+  overflow: hidden;
+  clip-path: inset(0 round 10px);
+}
+.main-area > .mw-wave-particles-canvas[hidden] { display: none; }
+.main-area > :not(.mw-wave-particles-canvas) {
+  position: relative;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .main-area > .mw-wave-particles-canvas { opacity: .35; }
+}
