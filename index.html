@@ -442,6 +442,82 @@
             color: #8e8e93;
         }
 
+        .mw-detail-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(0,0,0,.78);
+            backdrop-filter: blur(10px);
+        }
+        .mw-detail-modal {
+            width: min(720px, 100%);
+            max-height: min(82vh, 760px);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            color: #fff;
+            background: #141418;
+            border: 1px solid #303039;
+            border-radius: 18px;
+            box-shadow: 0 24px 80px rgba(0,0,0,.6);
+        }
+        .mw-detail-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 18px 20px 14px;
+            border-bottom: 1px solid #27272f;
+        }
+        .mw-detail-head h2 { margin: 0 0 4px; font-size: 20px; }
+        .mw-detail-head p { margin: 0; color: #92929c; font-size: 12px; }
+        .mw-detail-close {
+            border: 0; border-radius: 9px; background: #24242b; color: #fff;
+            width: 34px; height: 34px; font-size: 20px; cursor: pointer; flex: 0 0 auto;
+        }
+        .mw-detail-body { overflow: auto; padding: 18px 20px 22px; }
+        .mw-detail-hero { display:flex; align-items:center; gap:16px; margin-bottom:18px; }
+        .mw-detail-cover {
+            width:112px; height:112px; flex:0 0 auto; object-fit:cover;
+            border-radius:14px; background:#24242b;
+        }
+        .mw-detail-cover.artist { border-radius:50%; }
+        .mw-detail-meta { color:#a1a1aa; font-size:12px; line-height:1.55; }
+        .mw-detail-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+        .mw-detail-button {
+            border:1px solid #393943; border-radius:9px; padding:8px 11px;
+            background:#23232b; color:#fff; font-size:12px; cursor:pointer;
+        }
+        .mw-detail-button.primary { background:#fff; color:#111; border-color:#fff; font-weight:700; }
+        .mw-detail-section { margin-top:18px; }
+        .mw-detail-section h3 { margin:0 0 9px; font-size:13px; color:#b9b9c3; }
+        .mw-detail-row {
+            display:flex; align-items:center; gap:10px; padding:8px;
+            border-radius:9px; background:#1b1b21; margin-top:6px; min-width:0;
+        }
+        .mw-detail-row img {
+            width:42px; height:42px; object-fit:cover; border-radius:7px; background:#292930; flex:0 0 auto;
+        }
+        .mw-detail-row-copy { min-width:0; flex:1; }
+        .mw-detail-row-copy strong {
+            display:block; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+        }
+        .mw-detail-row-copy span {
+            display:block; font-size:11px; color:#90909a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+        }
+        .mw-detail-muted { color:#8d8d97; font-size:12px; padding:10px 0; }
+        @media (max-width: 560px) {
+            .mw-detail-backdrop { padding:8px; }
+            .mw-detail-modal { max-height:88vh; border-radius:14px; }
+            .mw-detail-head { padding:14px; }
+            .mw-detail-body { padding:14px; }
+            .mw-detail-cover { width:82px; height:82px; }
+        }
+
         .top-controls {
             display: flex;
             align-items: center;
@@ -1916,7 +1992,115 @@
             hideSearchDropdown();
         }
 
-        function addRemoteArtist(artist) {
+        var musicDetailOverlay = null;
+
+        function closeMusicDetail() {
+            if (musicDetailOverlay) {
+                musicDetailOverlay.remove();
+                musicDetailOverlay = null;
+            }
+        }
+
+        function openMusicDetail(title, subtitle) {
+            closeMusicDetail();
+            var backdrop = document.createElement('div');
+            backdrop.className = 'mw-detail-backdrop';
+            var modal = document.createElement('section');
+            modal.className = 'mw-detail-modal';
+            modal.setAttribute('role', 'dialog');
+            modal.setAttribute('aria-modal', 'true');
+            var head = document.createElement('header');
+            head.className = 'mw-detail-head';
+            var headingBox = document.createElement('div');
+            var heading = document.createElement('h2');
+            heading.textContent = title || 'Music';
+            var sub = document.createElement('p');
+            sub.textContent = subtitle || '';
+            headingBox.append(heading, sub);
+            var close = document.createElement('button');
+            close.className = 'mw-detail-close';
+            close.type = 'button';
+            close.textContent = '×';
+            close.setAttribute('aria-label', 'Close');
+            close.addEventListener('click', closeMusicDetail);
+            head.append(headingBox, close);
+            var body = document.createElement('div');
+            body.className = 'mw-detail-body';
+            modal.append(head, body);
+            backdrop.append(modal);
+            backdrop.addEventListener('click', function (event) {
+                if (event.target === backdrop) closeMusicDetail();
+            });
+            document.addEventListener('keydown', onMusicDetailEscape);
+            document.body.append(backdrop);
+            musicDetailOverlay = backdrop;
+            return { heading: heading, subtitle: sub, body: body };
+        }
+
+        function onMusicDetailEscape(event) {
+            if (event.key === 'Escape' && musicDetailOverlay) {
+                closeMusicDetail();
+                document.removeEventListener('keydown', onMusicDetailEscape);
+            }
+        }
+
+        function trustedDeezerImage(url) {
+            try {
+                var parsed = new URL(url);
+                if (parsed.protocol !== 'https:') return '';
+                if (parsed.hostname !== 'api.deezer.com' && parsed.hostname !== 'cdn-images.dzcdn.net') return '';
+                return parsed.href;
+            } catch (error) { return ''; }
+        }
+
+        function trustedDeezerPreview(url) {
+            try {
+                var parsed = new URL(url);
+                return parsed.protocol === 'https:' && parsed.hostname.endsWith('.dzcdn.net') ? parsed.href : '';
+            } catch (error) { return ''; }
+        }
+
+        function appendDetailSection(body, title) {
+            var section = document.createElement('section');
+            section.className = 'mw-detail-section';
+            var heading = document.createElement('h3');
+            heading.textContent = title;
+            section.append(heading);
+            body.append(section);
+            return section;
+        }
+
+        function appendDetailRow(section, title, subtitle, image, buttonText, onClick) {
+            var row = document.createElement('div');
+            row.className = 'mw-detail-row';
+            if (image) {
+                var cover = document.createElement('img');
+                cover.alt = '';
+                cover.loading = 'lazy';
+                cover.src = trustedDeezerImage(image);
+                row.append(cover);
+            }
+            var copy = document.createElement('div');
+            copy.className = 'mw-detail-row-copy';
+            var name = document.createElement('strong');
+            name.textContent = title || 'Unknown';
+            var detail = document.createElement('span');
+            detail.textContent = subtitle || '';
+            copy.append(name, detail);
+            row.append(copy);
+            if (buttonText && onClick) {
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'mw-detail-button';
+                button.textContent = buttonText;
+                button.addEventListener('click', onClick);
+                row.append(button);
+            }
+            section.append(row);
+            return row;
+        }
+
+        function saveRemoteArtistToLibrary(artist) {
             var item = addRemoteLibraryItem({
                 id: 'deezer-artist-' + artist.id,
                 title: artist.name || 'Unknown artist',
@@ -1925,20 +2109,161 @@
             });
             activateLibraryTab('artist');
             subtitleEl.textContent = item.title + ' — ' + t('searchAddArtist');
-            if (artist.link) window.open(artist.link, '_blank', 'noopener,noreferrer');
+        }
+
+        async function openArtistProfile(artist) {
+            hideSearchDropdown();
+            var dialog = openMusicDetail(artist.name || 'Artist', 'Deezer · Artist profile');
+            var loading = document.createElement('div');
+            loading.className = 'mw-detail-muted';
+            loading.textContent = 'Loading artist profile…';
+            dialog.body.append(loading);
+            try {
+                var base = /(^|\\.)vercel\\.app$/i.test(window.location.hostname)
+                    ? window.location.origin
+                    : (localStorage.getItem('mw_api_base_url') || '').replace(/\\/$/, '');
+                if (!base) throw new Error('MASTERPIECE API is not connected.');
+                var response = await fetch(base + '/api/deezer/artist?id=' + encodeURIComponent(artist.id));
+                var data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Could not load artist profile.');
+                if (!musicDetailOverlay) return;
+                dialog.heading.textContent = data.artist.name || artist.name || 'Artist';
+                dialog.subtitle.textContent = 'Deezer · ' + (Number(data.artist.nb_fan || 0).toLocaleString() + ' fans');
+                dialog.body.replaceChildren();
+
+                var hero = document.createElement('div');
+                hero.className = 'mw-detail-hero';
+                var portrait = document.createElement('img');
+                portrait.className = 'mw-detail-cover artist';
+                portrait.alt = '';
+                portrait.src = trustedDeezerImage(data.artist.picture_medium || data.artist.picture);
+                var heroInfo = document.createElement('div');
+                heroInfo.className = 'mw-detail-meta';
+                heroInfo.textContent = [data.artist.nb_album ? data.artist.nb_album + ' albums' : '', data.artist.nb_fan ? Number(data.artist.nb_fan).toLocaleString() + ' fans' : ''].filter(Boolean).join(' · ');
+                hero.append(portrait, heroInfo);
+                dialog.body.append(hero);
+
+                var actions = document.createElement('div');
+                actions.className = 'mw-detail-actions';
+                var save = document.createElement('button');
+                save.type = 'button';
+                save.className = 'mw-detail-button primary';
+                save.textContent = t('searchAddArtist');
+                save.addEventListener('click', function () { saveRemoteArtistToLibrary(data.artist); save.textContent = '✓ ' + t('alreadyInstalled'); });
+                actions.append(save);
+                if (data.artist.link) {
+                    var external = document.createElement('a');
+                    external.className = 'mw-detail-button';
+                    external.href = data.artist.link;
+                    external.target = '_blank';
+                    external.rel = 'noopener noreferrer';
+                    external.textContent = 'Deezer';
+                    actions.append(external);
+                }
+                dialog.body.append(actions);
+
+                var tracks = Array.isArray(data.tracks) ? data.tracks : [];
+                var trackSection = appendDetailSection(dialog.body, t('searchTracks'));
+                if (!tracks.length) {
+                    var noTracks = document.createElement('div'); noTracks.className = 'mw-detail-muted'; noTracks.textContent = 'No tracks available.'; trackSection.append(noTracks);
+                }
+                tracks.slice(0, 10).forEach(function (track) {
+                    appendDetailRow(trackSection, track.title, track.duration ? Math.floor(track.duration / 60) + ':' + String(track.duration % 60).padStart(2, '0') : '', '', track.preview ? t('searchPlayPreview') : '', function () {
+                        addAndPlayRemoteTrack(track);
+                        closeMusicDetail();
+                    });
+                });
+
+                var albums = Array.isArray(data.albums) ? data.albums : [];
+                var albumSection = appendDetailSection(dialog.body, t('searchAlbums'));
+                if (!albums.length) {
+                    var noAlbums = document.createElement('div'); noAlbums.className = 'mw-detail-muted'; noAlbums.textContent = 'No albums available.'; albumSection.append(noAlbums);
+                }
+                albums.slice(0, 12).forEach(function (album) {
+                    appendDetailRow(albumSection, album.title, album.release_date || album.record_type || '', album.cover_medium || album.cover, 'Open', function () {
+                        openAlbumProfile(album);
+                    });
+                });
+            } catch (error) {
+                if (!musicDetailOverlay) return;
+                dialog.body.replaceChildren();
+                var message = document.createElement('div');
+                message.className = 'mw-detail-muted';
+                message.textContent = error.message || 'Could not load artist profile.';
+                dialog.body.append(message);
+            }
+        }
+
+        async function openAlbumProfile(album) {
+            hideSearchDropdown();
+            var dialog = openMusicDetail(album.title || 'Album', 'Deezer · Album');
+            var loading = document.createElement('div');
+            loading.className = 'mw-detail-muted';
+            loading.textContent = 'Loading album…';
+            dialog.body.append(loading);
+            try {
+                var base = /(^|\\.)vercel\\.app$/i.test(window.location.hostname)
+                    ? window.location.origin
+                    : (localStorage.getItem('mw_api_base_url') || '').replace(/\\/$/, '');
+                if (!base) throw new Error('MASTERPIECE API is not connected.');
+                var response = await fetch(base + '/api/deezer/album?id=' + encodeURIComponent(album.id));
+                var data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Could not load album.');
+                if (!musicDetailOverlay) return;
+                dialog.heading.textContent = data.album.title || album.title || 'Album';
+                dialog.subtitle.textContent = [data.album.artist && data.album.artist.name, data.album.release_date, data.album.record_type].filter(Boolean).join(' · ');
+                dialog.body.replaceChildren();
+
+                var hero = document.createElement('div');
+                hero.className = 'mw-detail-hero';
+                var cover = document.createElement('img');
+                cover.className = 'mw-detail-cover';
+                cover.alt = '';
+                cover.src = trustedDeezerImage(data.album.cover_medium || data.album.cover);
+                var heroInfo = document.createElement('div');
+                heroInfo.className = 'mw-detail-meta';
+                heroInfo.textContent = (data.album.nb_tracks || '') + ' tracks';
+                hero.append(cover, heroInfo);
+                dialog.body.append(hero);
+
+                var actions = document.createElement('div');
+                actions.className = 'mw-detail-actions';
+                var save = document.createElement('button');
+                save.type = 'button';
+                save.className = 'mw-detail-button primary';
+                save.textContent = t('searchAddAlbum');
+                save.addEventListener('click', function () {
+                    var artistName = data.album.artist && data.album.artist.name ? data.album.artist.name : 'Deezer';
+                    addRemoteLibraryItem({ id: 'deezer-album-' + data.album.id, title: data.album.title, artist: artistName + (data.album.release_date ? ' · ' + data.album.release_date : ''), category: 'album' });
+                    activateLibraryTab('album');
+                    save.textContent = '✓ ' + t('alreadyInstalled');
+                });
+                actions.append(save);
+                dialog.body.append(actions);
+
+                var section = appendDetailSection(dialog.body, t('searchTracks'));
+                (Array.isArray(data.tracks) ? data.tracks : []).forEach(function (track) {
+                    appendDetailRow(section, track.title, track.duration ? Math.floor(track.duration / 60) + ':' + String(track.duration % 60).padStart(2, '0') : '', '', track.preview ? t('searchPlayPreview') : '', function () {
+                        addAndPlayRemoteTrack(track);
+                        closeMusicDetail();
+                    });
+                });
+            } catch (error) {
+                if (!musicDetailOverlay) return;
+                dialog.body.replaceChildren();
+                var message = document.createElement('div');
+                message.className = 'mw-detail-muted';
+                message.textContent = error.message || 'Could not load album.';
+                dialog.body.append(message);
+            }
+        }
+
+        function addRemoteArtist(artist) {
+            openArtistProfile(artist);
         }
 
         function addRemoteAlbum(release) {
-            var artistName = release.artist && release.artist.name ? release.artist.name : 'Deezer';
-            var item = addRemoteLibraryItem({
-                id: 'deezer-album-' + release.id,
-                title: release.title || 'Unknown album',
-                artist: [artistName, release.release_date || release.record_type].filter(Boolean).join(' · '),
-                category: 'album'
-            });
-            activateLibraryTab('album');
-            subtitleEl.textContent = item.title + ' — ' + t('searchAddAlbum');
-            if (release.link) window.open(release.link, '_blank', 'noopener,noreferrer');
+            openAlbumProfile(release);
         }
 
         function addAndPlayRemoteTrack(track) {
@@ -1976,7 +2301,7 @@
             if (artists.length) {
                 appendSearchHeading(t('searchArtists'));
                 artists.forEach(function (artist) {
-                    var detail = [artist.type, artist.country, artist.disambiguation].filter(Boolean).join(' · ');
+                    var detail = [artist.nb_album ? artist.nb_album + ' albums' : '', artist.nb_fan ? Number(artist.nb_fan).toLocaleString() + ' fans' : ''].filter(Boolean).join(' · ');
                     appendSearchRow(artist.name, detail, t('tabArtists'), function () {
                         addRemoteArtist(artist);
                     });
@@ -1986,12 +2311,8 @@
             if (albums.length) {
                 appendSearchHeading(t('searchAlbums'));
                 albums.forEach(function (release) {
-                    var credit = Array.isArray(release['artist-credit'])
-                        ? release['artist-credit'].map(function (part) {
-                            return typeof part === 'string' ? part : (part.name || (part.artist && part.artist.name) || '');
-                        }).join('').trim()
-                        : '';
-                    appendSearchRow(release.title, [credit, release.date].filter(Boolean).join(' · '), t('tabAlbums'), function () {
+                    var credit = release.artist && release.artist.name ? release.artist.name : '';
+                    appendSearchRow(release.title, [credit, release.release_date || release.record_type].filter(Boolean).join(' · '), t('tabAlbums'), function () {
                         addRemoteAlbum(release);
                     });
                 });
