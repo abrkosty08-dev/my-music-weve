@@ -63,7 +63,7 @@
       shortcutsSection:'Сочетания клавиш', shortcutsEnabled:'Включить сочетания клавиш', shortcutsDesc:'Позволяет управлять плеером с клавиатуры.',
       shortcutPlay:'Воспроизведение / пауза', shortcutSeek:'Перемотка на 5 секунд', shortcutSearch:'Перейти к поиску',
       themesSection:'Темы', theme:'Тема приложения', themeDesc:'Настрой внешний вид основных областей MASTERPIECE.',
-      themeDark:'Тёмная', themeLight:'Светлая',
+      themeDark:'Тёмная', themeLight:'Светлая', themeAmoled:'AMOLED', themeOcean:'Океан', themeForest:'Лес', themeSunset:'Закат',
       logsSection:'Логи приложения', logsDesc:'Здесь отображаются действия настроек и события приложения.', clearLogs:'Очистить логи', noLogs:'Пока нет записей.',
       whatsNewSection:'Что нового?', whatsNewText:'Добавлены менеджер плагинов, категории расширений, эквалайзер и отдельная страница настроек. Настройки сохраняются в браузере на этом устройстве.',
       saved:'Настройка сохранена.', clearedHistory:'История прослушивания очищена.', logsCleared:'Логи очищены.',
@@ -99,7 +99,7 @@
       shortcutsSection:'Keyboard shortcuts', shortcutsEnabled:'Enable keyboard shortcuts', shortcutsDesc:'Lets you control the player using your keyboard.',
       shortcutPlay:'Play / pause', shortcutSeek:'Seek by 5 seconds', shortcutSearch:'Focus search',
       themesSection:'Themes', theme:'Application theme', themeDesc:'Customize the appearance of the main MASTERPIECE areas.',
-      themeDark:'Dark', themeLight:'Light',
+      themeDark:'Dark', themeLight:'Light', themeAmoled:'AMOLED', themeOcean:'Ocean', themeForest:'Forest', themeSunset:'Sunset',
       logsSection:'Application logs', logsDesc:'Settings actions and application events appear here.', clearLogs:'Clear logs', noLogs:'No entries yet.',
       whatsNewSection:'What’s new?', whatsNewText:'Added the plugin manager, extension categories, an equalizer and a dedicated settings page. Settings are saved in this browser on this device.',
       saved:'Setting saved.', clearedHistory:'Listening history cleared.', logsCleared:'Logs cleared.',
@@ -135,7 +135,7 @@
       shortcutsSection:'Scorciatoie da tastiera', shortcutsEnabled:'Attiva le scorciatoie da tastiera', shortcutsDesc:'Permette di controllare il lettore con la tastiera.',
       shortcutPlay:'Riproduci / pausa', shortcutSeek:'Avanzamento di 5 secondi', shortcutSearch:'Vai alla ricerca',
       themesSection:'Temi', theme:'Tema dell’applicazione', themeDesc:'Personalizza l’aspetto delle aree principali di MASTERPIECE.',
-      themeDark:'Scuro', themeLight:'Chiaro',
+      themeDark:'Scuro', themeLight:'Chiaro', themeAmoled:'AMOLED', themeOcean:'Oceano', themeForest:'Foresta', themeSunset:'Tramonto',
       logsSection:'Log dell’applicazione', logsDesc:'Qui vengono mostrate le azioni delle impostazioni e gli eventi dell’applicazione.', clearLogs:'Cancella log', noLogs:'Nessuna registrazione.',
       whatsNewSection:'Novità?', whatsNewText:'Aggiunti il gestore dei plugin, le categorie delle estensioni, un equalizzatore e una pagina dedicata alle impostazioni. Le impostazioni vengono salvate in questo browser.',
       saved:'Impostazione salvata.', clearedHistory:'Cronologia di ascolto cancellata.', logsCleared:'Log cancellati.',
@@ -175,6 +175,7 @@
     document.body.classList.toggle('mw-custom-titlebar', !!config.customHeader);
     document.body.classList.toggle('mw-hide-dna', !config.showDNA);
     document.body.classList.toggle('mw-light-theme', config.theme === 'light');
+    document.body.dataset.theme = config.theme || 'dark';
     document.body.dataset.headerStyle = config.headerStyle || 'auto';
     window.MusicWaveSettingsState = {
       historyEnabled: config.saveHistory,
@@ -543,7 +544,12 @@
     if (pageId === 'themes') {
       var s = section(t('themesSection'));
       var themeSelect = selectControl(config.theme, [
-        { value:'dark', label:t('themeDark') }, { value:'light', label:t('themeLight') }
+        { value:'dark', label:t('themeDark') },
+        { value:'light', label:t('themeLight') },
+        { value:'amoled', label:t('themeAmoled') },
+        { value:'ocean', label:t('themeOcean') },
+        { value:'forest', label:t('themeForest') },
+        { value:'sunset', label:t('themeSunset') }
       ], function (value) {
         config.theme = value; save(); applyConfig(); log(t('theme')); setStatus(t('saved'));
       }, t('theme'));
