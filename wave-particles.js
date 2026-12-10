@@ -48,14 +48,20 @@
 
   function resize() {
     var rect = mainArea.getBoundingClientRect();
-    width = Math.max(1, Math.floor(rect.width));
+    width = Math.max(1, Math.floor(mainArea.clientWidth));
     height = Math.max(1, Math.floor(mainArea.clientHeight));
     dpr = Math.min(window.devicePixelRatio || 1, 1.75);
 
+    // Keep the particle canvas as an absolute background layer.
+    // It must not participate in the main area's flex layout.
+    canvas.style.position = 'absolute';
+    canvas.style.left = '0';
+    canvas.style.right = '0';
+    canvas.style.top = mainArea.scrollTop + 'px';
     canvas.style.width = width + 'px';
     canvas.style.height = height + 'px';
-    canvas.style.flexBasis = height + 'px';
-    canvas.style.marginBottom = (-height) + 'px';
+    canvas.style.flex = 'none';
+    canvas.style.margin = '0';
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -208,6 +214,10 @@
   mainArea.addEventListener('pointermove', updatePointer, { passive: true });
   mainArea.addEventListener('pointerleave', clearPointer, { passive: true });
   mainArea.addEventListener('pointercancel', clearPointer, { passive: true });
+  mainArea.addEventListener('scroll', function () {
+    // Cancel the scroll offset so the background particles stay over the visible My Wave page.
+    canvas.style.top = mainArea.scrollTop + 'px';
+  }, { passive: true });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       clearPointer();
