@@ -1932,6 +1932,8 @@
 
         let savedItems = JSON.parse(localStorage.getItem('mySavedMusic') || '[]');
         let listenedHistory = JSON.parse(localStorage.getItem('myListenedHistory') || '[]');
+        let artworkLookupCache = JSON.parse(localStorage.getItem('mwArtworkLookupCache') || '{}');
+        let artworkLookupPending = new Set();
         let sessionUrls = {};
         let currentTab = 'all';
         let currentPlayingId = null;
@@ -2145,13 +2147,81 @@
                 savedVersion && savedVersion.cover,
                 savedVersion && savedVersion.coverUrl,
                 savedVersion && savedVersion.artwork,
-                savedAlbum.cover_xl, savedAlbum.cover_big, savedAlbum.cover_medium, savedAlbum.cover
+                savedAlbum.cover_xl, savedAlbum.cover_big, savedAlbum.cover_medium, savedAlbum.cover,
+                item.id && artworkLookupCache[item.id]
             ];
             for (var i = 0; i < candidates.length; i++) {
                 var safeUrl = trustedDeezerImage(candidates[i]);
                 if (safeUrl) return safeUrl;
             }
             return '';
+        }
+
+        function artworkSearchBase() {
+            if (/(^|\.)vercel\.app$/i.test(window.location.hostname)) return window.location.origin;
+            return (localStorage.getItem('mw_api_base_url') || '').replace(/\/$/, '');
+        }
+
+        function normalizeArtworkText(value) {
+            return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+        }
+
+        async function requestArtworkForItem(item) {
+            if (!item || !item.id || item.category === 'artist' || item.category === 'album') return;
+            if (getMusicArtworkUrl(item) || Object.prototype.hasOwnProperty.call(artworkLookupCache, item.id) || artworkLookupPending.has(item.id)) return;
+
+            var title = String(item.title || '').trim();
+            var artist = String(item.artist || '').trim();
+            if (title.length < 2) return;
+
+            var base = artworkSearchBase();
+            if (!base) return;
+
+            artworkLookupPending.add(item.id);
+            try {
+                var query = (title + ' ' + artist).slice(0, 150);
+                var response = await fetch(base + '/api/deezer/search?q=' + encodeURIComponent(query), {
+                    headers: { accept: 'application/json' }
+                });
+                if (!response.ok) throw new Error('Artwork search failed: ' + response.status);
+                var data = await response.json();
+                var tracks = Array.isArray(data.data) ? data.data : [];
+                var wantedTitle = normalizeArtworkText(title);
+                var wantedArtist = normalizeArtworkText(artist);
+                var best = null;
+                var bestScore = 0;
+
+                tracks.forEach(function (track) {
+                    var foundTitle = normalizeArtworkText(track.title);
+                    var foundArtist = normalizeArtworkText(track.artist && track.artist.name);
+                    var titleMatches = foundTitle === wantedTitle ||
+                        (wantedTitle.length >= 5 && (foundTitle.includes(wantedTitle) || wantedTitle.includes(foundTitle)));
+                    if (!titleMatches) return;
+                    var score = 4;
+                    if (wantedArtist && foundArtist && (foundArtist === wantedArtist || foundArtist.includes(wantedArtist) || wantedArtist.includes(foundArtist))) score += 3;
+                    if (track.album && (track.album.cover_big || track.album.cover_medium || track.album.cover)) score += 1;
+                    if (score > bestScore) { best = track; bestScore = score; }
+                });
+
+                var coverUrl = best && best.album
+                    ? trustedDeezerImage(best.album.cover_big || best.album.cover_medium || best.album.cover)
+                    : '';
+                artworkLookupCache[item.id] = coverUrl || '';
+                localStorage.setItem('mwArtworkLookupCache', JSON.stringify(artworkLookupCache));
+
+                if (coverUrl) {
+                    savedItems.forEach(function (saved) { if (saved.id === item.id) saved.cover = coverUrl; });
+                    listenedHistory.forEach(function (saved) { if (saved.id === item.id) saved.cover = coverUrl; });
+                    localStorage.setItem('mySavedMusic', JSON.stringify(savedItems));
+                    localStorage.setItem('myListenedHistory', JSON.stringify(listenedHistory));
+                    renderLibrary();
+                    renderHistoryShelves();
+                }
+            } catch (error) {
+                // Leave the item eligible for a later retry after a transient network failure.
+            } finally {
+                artworkLookupPending.delete(item.id);
+            }
         }
 
         function createArtworkElement(item, extraClass) {
@@ -2196,6 +2266,7 @@
                 artwork.appendChild(image);
             } else {
                 showFallback();
+                requestArtworkForItem(item);
             }
             return artwork;
         }
