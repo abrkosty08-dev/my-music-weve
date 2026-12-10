@@ -3341,7 +3341,7 @@ focusBtn.addEventListener('click', () => {
                 getCurrentTrack: getCurrentTrack,
                 serverFetch: async function (path) {
                     var autoBase = /(^|\.)vercel\.app$/i.test(window.location.hostname) ? window.location.origin : '';
-                    : (localStorage.getItem('mw_api_base_url') || '').replace(/\/$/, '');
+                    var base = (autoBase || localStorage.getItem('mw_api_base_url') || '').replace(/\/$/, '');
                     if (!base) throw new Error(pt('serverMissing'));
                     var response = await fetch(base + path, { headers: { accept: 'application/json' } });
                     var data = await response.json();
