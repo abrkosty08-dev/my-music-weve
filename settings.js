@@ -8,6 +8,7 @@
     customHeader: false,
     headerStyle: 'auto',
     showDNA: true,
+    waveParticles: false,
     language: localStorage.getItem('myMusicLang') || 'ru',
     saveHistory: true,
     autoNext: true,
@@ -46,6 +47,7 @@
       titleStyle:'Стиль верхней панели', titleStyleDesc:'Выбери отображение верхней панели приложения.',
       styleAuto:'Auto', styleClassic:'Классический', styleMinimal:'Минимальный',
       dnaVisible:'Показывать ДНК-волну', dnaVisibleDesc:'Скрывает или показывает анимированную ДНК на главной странице.',
+      waveParticles:'Частицы на странице «Моя волна»', waveParticlesDesc:'Включает летящие частицы по всей основной странице в направлении движения ДНК. В «Моей медиатеке» эффект не отображается.',
       generalSection:'Общие', language:'Язык', languageDesc:'Выбери предпочитаемый язык приложения.',
       historySection:'История', saveHistory:'Сохранять историю прослушивания', saveHistoryDesc:'Сохраняет локальный список прослушанных треков.',
       clearHistory:'Очистить историю', clearHistoryDesc:'Удаляет сохранённую историю прослушивания с этого устройства.', clear:'Очистить',
@@ -82,6 +84,7 @@
       titleStyle:'Top bar style', titleStyleDesc:'Choose how the application header is displayed.',
       styleAuto:'Auto', styleClassic:'Classic', styleMinimal:'Minimal',
       dnaVisible:'Show DNA wave', dnaVisibleDesc:'Show or hide the animated DNA on the home page.',
+      waveParticles:'Particles on My Wave', waveParticlesDesc:'Show flowing particles across the main My Wave page, moving in the DNA direction. The Media Library is not affected.',
       generalSection:'General', language:'Language', languageDesc:'Choose your preferred application language.',
       historySection:'History', saveHistory:'Save listening history', saveHistoryDesc:'Stores a local list of tracks you have played.',
       clearHistory:'Clear history', clearHistoryDesc:'Removes the listening history saved on this device.', clear:'Clear',
@@ -118,6 +121,7 @@
       titleStyle:'Stile della barra superiore', titleStyleDesc:'Scegli come visualizzare la barra superiore dell’applicazione.',
       styleAuto:'Auto', styleClassic:'Classico', styleMinimal:'Minimale',
       dnaVisible:'Mostra l’onda DNA', dnaVisibleDesc:'Mostra o nasconde l’animazione DNA nella pagina principale.',
+      waveParticles:'Particelle nella pagina La mia onda', waveParticlesDesc:'Mostra particelle in movimento in tutta la pagina principale, nella direzione del DNA. La Libreria musicale non viene modificata.',
       generalSection:'Generali', language:'Lingua', languageDesc:'Scegli la lingua preferita dell’applicazione.',
       historySection:'Cronologia', saveHistory:'Salva la cronologia di ascolto', saveHistoryDesc:'Salva localmente l’elenco dei brani ascoltati.',
       clearHistory:'Cancella cronologia', clearHistoryDesc:'Rimuove la cronologia salvata su questo dispositivo.', clear:'Cancella',
@@ -174,6 +178,7 @@
     document.body.classList.toggle('mw-compact-header', !!config.customHeader);
     document.body.classList.toggle('mw-custom-titlebar', !!config.customHeader);
     document.body.classList.toggle('mw-hide-dna', !config.showDNA);
+    if (window.MusicWaveParticles) window.MusicWaveParticles.setEnabled(!!config.waveParticles);
     document.body.classList.toggle('mw-light-theme', config.theme === 'light');
     document.body.dataset.theme = config.theme || 'dark';
     document.body.dataset.headerStyle = config.headerStyle || 'auto';
@@ -228,7 +233,7 @@
       config[key] = input.checked;
       save();
       if (callback) callback(input.checked);
-      log(t(key === 'saveHistory' ? 'saveHistory' : key === 'autoNext' ? 'autoNext' : key === 'shuffle' ? 'shuffle' : key === 'repeat' ? 'repeat' : key === 'showDNA' ? 'dnaVisible' : key === 'fullscreen' ? 'fullscreen' : 'customHeader'));
+      log(t(key === 'saveHistory' ? 'saveHistory' : key === 'autoNext' ? 'autoNext' : key === 'shuffle' ? 'shuffle' : key === 'repeat' ? 'repeat' : key === 'showDNA' ? 'dnaVisible' : key === 'waveParticles' ? 'waveParticles' : key === 'fullscreen' ? 'fullscreen' : 'customHeader'));
       renderLogsIfOpen();
     });
     return input;
@@ -403,6 +408,11 @@
       row(s, t('titleStyle'), t('titleStyleDesc'), style);
       var dna = switchControl('showDNA', config.showDNA, function () { applyConfig(); });
       row(s, t('dnaVisible'), t('dnaVisibleDesc'), dna);
+      var particles = switchControl('waveParticles', config.waveParticles, function (enabled) {
+        if (window.MusicWaveParticles) window.MusicWaveParticles.setEnabled(enabled);
+        setStatus(t('saved'));
+      });
+      row(s, t('waveParticles'), t('waveParticlesDesc'), particles);
       page.append(s);
       var note = create('div', 'mw-settings-note', t('customHeaderDesc'));
       page.append(note);
