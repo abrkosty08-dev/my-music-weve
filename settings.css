@@ -809,3 +809,157 @@ body.mw-light-theme .bottom-player {
     flex-basis: 48px;
   }
 }
+
+
+/* EXTRA APP THEMES — shared layout, distinct coordinated palettes */
+body[data-theme="amoled"] {
+  background: #000 !important;
+  color: #f4f4f5;
+}
+body[data-theme="amoled"] .sidebar,
+body[data-theme="amoled"] .bottom-player,
+body[data-theme="amoled"] .settings-popover,
+body[data-theme="amoled"] .wave-popover,
+body[data-theme="amoled"] .mw-settings-sidebar,
+body[data-theme="amoled"] #musicwave-settings-shell {
+  background: #050505 !important;
+  color: #f4f4f5;
+  border-color: #202020;
+}
+body[data-theme="amoled"] .main-area,
+body[data-theme="amoled"] .mw-settings-main {
+  background: #090909 !important;
+  color: #f4f4f5;
+}
+body[data-theme="amoled"] .mw-settings-dropdown-menu,
+body[data-theme="amoled"] .mw-settings-dropdown-trigger {
+  background: #101010;
+  border-color: #292929;
+  color: #f4f4f5;
+}
+body[data-theme="ocean"] {
+  background: #071923 !important;
+  color: #e4f4f7;
+}
+body[data-theme="ocean"] .sidebar,
+body[data-theme="ocean"] .bottom-player,
+body[data-theme="ocean"] .settings-popover,
+body[data-theme="ocean"] .wave-popover,
+body[data-theme="ocean"] .mw-settings-sidebar,
+body[data-theme="ocean"] #musicwave-settings-shell {
+  background: #0a202b !important;
+  color: #e4f4f7;
+  border-color: #1d4655;
+}
+body[data-theme="ocean"] .main-area,
+body[data-theme="ocean"] .mw-settings-main {
+  background: #0d2632 !important;
+  color: #e4f4f7;
+}
+body[data-theme="ocean"] .mw-settings-dropdown-menu,
+body[data-theme="ocean"] .mw-settings-dropdown-trigger {
+  background: #102c39;
+  border-color: #285466;
+  color: #e4f4f7;
+}
+body[data-theme="forest"] {
+  background: #111b16 !important;
+  color: #e8f2e9;
+}
+body[data-theme="forest"] .sidebar,
+body[data-theme="forest"] .bottom-player,
+body[data-theme="forest"] .settings-popover,
+body[data-theme="forest"] .wave-popover,
+body[data-theme="forest"] .mw-settings-sidebar,
+body[data-theme="forest"] #musicwave-settings-shell {
+  background: #14231a !important;
+  color: #e8f2e9;
+  border-color: #304b38;
+}
+body[data-theme="forest"] .main-area,
+body[data-theme="forest"] .mw-settings-main {
+  background: #19291f !important;
+  color: #e8f2e9;
+}
+body[data-theme="forest"] .mw-settings-dropdown-menu,
+body[data-theme="forest"] .mw-settings-dropdown-trigger {
+  background: #1b2d22;
+  border-color: #385641;
+  color: #e8f2e9;
+}
+body[data-theme="sunset"] {
+  background: #21151b !important;
+  color: #faedf0;
+}
+body[data-theme="sunset"] .sidebar,
+body[data-theme="sunset"] .bottom-player,
+body[data-theme="sunset"] .settings-popover,
+body[data-theme="sunset"] .wave-popover,
+body[data-theme="sunset"] .mw-settings-sidebar,
+body[data-theme="sunset"] #musicwave-settings-shell {
+  background: #2a1b24 !important;
+  color: #faedf0;
+  border-color: #593647;
+}
+body[data-theme="sunset"] .main-area,
+body[data-theme="sunset"] .mw-settings-main {
+  background: #34202a !important;
+  color: #faedf0;
+}
+body[data-theme="sunset"] .mw-settings-dropdown-menu,
+body[data-theme="sunset"] .mw-settings-dropdown-trigger {
+  background: #39232e;
+  border-color: #654052;
+  color: #faedf0;
+}
+
+/* Keep common text and controls readable in the new dark palettes */
+body[data-theme="amoled"] .title-block h1,
+body[data-theme="amoled"] .section-title,
+body[data-theme="amoled"] .lib-name,
+body[data-theme="ocean"] .title-block h1,
+body[data-theme="ocean"] .section-title,
+body[data-theme="ocean"] .lib-name,
+body[data-theme="forest"] .title-block h1,
+body[data-theme="forest"] .section-title,
+body[data-theme="forest"] .lib-name,
+body[data-theme="sunset"] .title-block h1,
+body[data-theme="sunset"] .section-title,
+body[data-theme="sunset"] .lib-name,
+body[data-theme="amoled"] .mw-settings-top h1,
+body[data-theme="amoled"] .mw-settings-section h2,
+body[data-theme="ocean"] .mw-settings-top h1,
+body[data-theme="ocean"] .mw-settings-section h2,
+body[data-theme="forest"] .mw-settings-top h1,
+body[data-theme="forest"] .mw-settings-section h2,
+body[data-theme="sunset"] .mw-settings-top h1,
+body[data-theme="sunset"] .mw-settings-section h2 {
+  color: #f4f4f5;
+}
+body[data-theme="amoled"] .mw-settings-label,
+body[data-theme="ocean"] .mw-settings-label,
+body[data-theme="forest"] .mw-settings-label,
+body[data-theme="sunset"] .mw-settings-label {
+  color: #e7e7e9;
+}
+body[data-theme="amoled"] .mw-settings-description,
+body[data-theme="ocean"] .mw-settings-description,
+body[data-theme="forest"] .mw-settings-description,
+body[data-theme="sunset"] .mw-settings-description {
+  color: #a7a7ad;
+}
+body[data-theme="ocean"] .mw-settings-dropdown-option.is-selected {
+  background: #123b45;
+  border-color: #24788a;
+  color: #63d8e8;
+}
+body[data-theme="forest"] .mw-settings-dropdown-option.is-selected {
+  background: #1b3a27;
+  border-color: #35784b;
+  color: #69d58c;
+}
+body[data-theme="sunset"] .mw-settings-dropdown-option.is-selected {
+  background: #482737;
+  border-color: #99506a;
+  color: #ff9ab3;
+}
