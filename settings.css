@@ -732,3 +732,83 @@ body.mw-light-theme .bottom-player {
   .bottom-player .volume-slider { width: 48px; }
   .bottom-player .p-btn { width: 20px; min-width: 20px; }
 }
+
+
+/* HOVER-TO-REVEAL VOLUME CONTROL */
+.bottom-player .volume-box {
+  width: 25px;
+  min-width: 25px;
+  height: 34px;
+  flex: 0 0 25px;
+  gap: 0;
+  justify-content: flex-start;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background: transparent;
+  transition: width .22s ease, min-width .22s ease, flex-basis .22s ease,
+    padding .22s ease, gap .22s ease, background .18s ease, border-color .18s ease;
+}
+.bottom-player .volume-box #mute-btn {
+  flex: 0 0 23px;
+  width: 23px;
+  min-width: 23px;
+  height: 30px;
+}
+.bottom-player .volume-box .volume-slider {
+  width: 0;
+  min-width: 0;
+  flex: 0 0 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: width .22s ease, flex-basis .22s ease, opacity .15s ease;
+}
+.bottom-player .volume-box:hover,
+.bottom-player .volume-box:focus-within {
+  width: 134px;
+  min-width: 134px;
+  flex-basis: 134px;
+  gap: 8px;
+  padding: 0 10px;
+  border-color: #29292e;
+  background: #0c0c0f;
+}
+.bottom-player .volume-box:hover .volume-slider,
+.bottom-player .volume-box:focus-within .volume-slider {
+  width: 76px;
+  min-width: 76px;
+  flex-basis: 76px;
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (max-width: 560px) {
+  .bottom-player .volume-box:hover,
+  .bottom-player .volume-box:focus-within {
+    width: 112px;
+    min-width: 112px;
+    flex-basis: 112px;
+    gap: 6px;
+    padding: 0 8px;
+  }
+  .bottom-player .volume-box:hover .volume-slider,
+  .bottom-player .volume-box:focus-within .volume-slider {
+    width: 64px;
+    min-width: 64px;
+    flex-basis: 64px;
+  }
+}
+@media (max-width: 390px) {
+  .bottom-player .volume-box:hover,
+  .bottom-player .volume-box:focus-within {
+    width: 94px;
+    min-width: 94px;
+    flex-basis: 94px;
+  }
+  .bottom-player .volume-box:hover .volume-slider,
+  .bottom-player .volume-box:focus-within .volume-slider {
+    width: 48px;
+    min-width: 48px;
+    flex-basis: 48px;
+  }
+}
