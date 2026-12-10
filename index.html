@@ -380,6 +380,15 @@
             gap: 2px;
         }
 
+        .search-result-heading {
+            padding: 9px 10px 4px;
+            color: #777783;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
         .search-result-item {
             display: flex;
             align-items: center;
@@ -1641,6 +1650,7 @@
                 tabArtists: 'Исполнители',
                 searchPlaceholder: 'Поиск треков, артистов, миксов...',
                 searchNoResults: 'Ничего не найдено',
+                searchLibrary: 'В твоей библиотеке', searchArtists: 'Исполнители', searchAlbums: 'Альбомы', searchTracks: 'Треки', searchLoading: 'Ищем в музыкальных каталогах…', searchMoreChars: 'Введи минимум 2 символа для поиска по всему каталогу', searchAddArtist: 'Добавить в исполнители', searchAddAlbum: 'Сохранить альбом', searchPlayPreview: 'Открыть превью', searchNoRemote: 'Внешние каталоги пока не нашли совпадений' 
                 emptyLibTitle: 'Здесь пока пусто',
                 emptyLibDesc: 'Нажми «+ Сохранить», чтобы добавить треки в этот список',
                 mainTitle: 'Моя волна',
@@ -1679,6 +1689,7 @@
                 tabArtists: 'Artists',
                 searchPlaceholder: 'Search tracks, artists, mixes...',
                 searchNoResults: 'Nothing found',
+                searchLibrary: 'Your library', searchArtists: 'Artists', searchAlbums: 'Albums', searchTracks: 'Tracks', searchLoading: 'Searching music catalogs…', searchMoreChars: 'Enter at least 2 characters to search the full catalog', searchAddArtist: 'Add to artists', searchAddAlbum: 'Save album', searchPlayPreview: 'Open preview', searchNoRemote: 'No matches in external catalogs yet' 
                 emptyLibTitle: 'Nothing here yet',
                 emptyLibDesc: 'Click "+ Save" to add tracks to this list',
                 mainTitle: 'My Wave',
@@ -1717,6 +1728,7 @@
                 tabArtists: 'Artisti',
                 searchPlaceholder: 'Cerca brani, artisti, mix...',
                 searchNoResults: 'Nessun risultato',
+                searchLibrary: 'La tua libreria', searchArtists: 'Artisti', searchAlbums: 'Album', searchTracks: 'Brani', searchLoading: 'Ricerca nei cataloghi musicali…', searchMoreChars: 'Inserisci almeno 2 caratteri per cercare nel catalogo', searchAddArtist: 'Aggiungi agli artisti', searchAddAlbum: 'Salva album', searchPlayPreview: 'Apri anteprima', searchNoRemote: 'Nessuna corrispondenza nei cataloghi esterni' 
                 emptyLibTitle: 'Qui è ancora vuoto',
                 emptyLibDesc: 'Clicca su "+ Salva" per aggiungere brani a questa lista',
                 mainTitle: 'La mia onda',
@@ -1776,6 +1788,10 @@
         let currentTab = 'all';
         let currentPlayingId = null;
         let searchQuery = '';
+        let remoteSearchResults = null;
+        let remoteSearchQuery = '';
+        let remoteSearchTimer = null;
+        let remoteSearchController = null;
         let isActive = false;
         let isShuffle = false;
         let isRepeat = false;
@@ -1845,6 +1861,198 @@
             searchResultsDropdown.classList.remove('visible');
         }
 
+        function appendSearchHeading(label) {
+            var heading = document.createElement('div');
+            heading.className = 'search-result-heading';
+            heading.textContent = label;
+            searchResultsDropdown.appendChild(heading);
+        }
+
+        function appendSearchRow(title, subtitle, tag, onClick) {
+            var row = document.createElement('div');
+            row.className = 'search-result-item';
+            row.tabIndex = 0;
+            row.setAttribute('role', 'button');
+
+            var meta = document.createElement('div');
+            meta.className = 'search-result-meta';
+            var titleNode = document.createElement('div');
+            titleNode.className = 'search-result-title';
+            titleNode.textContent = title || 'Unknown';
+            var subNode = document.createElement('div');
+            subNode.className = 'search-result-sub';
+            subNode.textContent = subtitle || '';
+            meta.append(titleNode, subNode);
+
+            var badge = document.createElement('span');
+            badge.className = 'search-result-tag';
+            badge.textContent = tag;
+            row.append(meta, badge);
+            row.addEventListener('click', onClick);
+            row.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    onClick();
+                }
+            });
+            searchResultsDropdown.appendChild(row);
+        }
+
+        function addRemoteLibraryItem(item) {
+            var existing = savedItems.find(function (saved) { return saved.id === item.id; });
+            if (existing) return existing;
+            savedItems.unshift(item);
+            localStorage.setItem('mySavedMusic', JSON.stringify(savedItems));
+            renderLibrary();
+            return item;
+        }
+
+        function activateLibraryTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.filter-tabs .tab-btn').forEach(function (button) {
+                button.classList.toggle('active', button.dataset.tab === tab);
+            });
+            renderLibrary();
+            hideSearchDropdown();
+        }
+
+        function addRemoteArtist(artist) {
+            var item = addRemoteLibraryItem({
+                id: 'musicbrainz-artist-' + artist.id,
+                title: artist.name || 'Unknown artist',
+                artist: [artist.type, artist.country, artist.disambiguation].filter(Boolean).join(' · ') || 'MusicBrainz',
+                category: 'artist'
+            });
+            activateLibraryTab('artist');
+            subtitleEl.textContent = item.title + ' — ' + t('searchAddArtist');
+        }
+
+        function addRemoteAlbum(release) {
+            var credits = Array.isArray(release['artist-credit'])
+                ? release['artist-credit'].map(function (part) {
+                    return typeof part === 'string' ? part : (part.name || (part.artist && part.artist.name) || '');
+                }).join('').trim()
+                : '';
+            var item = addRemoteLibraryItem({
+                id: 'musicbrainz-release-' + release.id,
+                title: release.title || 'Unknown album',
+                artist: credits || (release.date || 'MusicBrainz'),
+                category: 'album'
+            });
+            activateLibraryTab('album');
+            subtitleEl.textContent = item.title + ' — ' + t('searchAddAlbum');
+        }
+
+        function addAndPlayRemoteTrack(track) {
+            var item = addRemoteLibraryItem({
+                id: 'deezer-track-' + track.id,
+                title: track.title || 'Unknown track',
+                artist: track.artist && track.artist.name ? track.artist.name : 'Deezer',
+                category: 'track'
+            });
+            if (track.preview) {
+                sessionUrls[item.id] = track.preview;
+                playSavedItem(item);
+                hideSearchDropdown();
+            } else {
+                subtitleEl.textContent = item.title + ' — preview unavailable';
+            }
+        }
+
+        function renderRemoteSearchResults() {
+            if (remoteSearchQuery !== searchQuery.trim()) return;
+            if (remoteSearchResults === null) {
+                var loading = document.createElement('div');
+                loading.className = 'search-empty-state';
+                loading.textContent = t('searchLoading');
+                searchResultsDropdown.appendChild(loading);
+                return;
+            }
+
+            var data = remoteSearchResults;
+            var artists = Array.isArray(data.artists) ? data.artists : [];
+            var albums = Array.isArray(data.releases) ? data.releases : [];
+            var tracks = Array.isArray(data.tracks) ? data.tracks : [];
+            var hasResults = artists.length || albums.length || tracks.length;
+
+            if (artists.length) {
+                appendSearchHeading(t('searchArtists'));
+                artists.forEach(function (artist) {
+                    var detail = [artist.type, artist.country, artist.disambiguation].filter(Boolean).join(' · ');
+                    appendSearchRow(artist.name, detail, t('tabArtists'), function () {
+                        addRemoteArtist(artist);
+                    });
+                });
+            }
+
+            if (albums.length) {
+                appendSearchHeading(t('searchAlbums'));
+                albums.forEach(function (release) {
+                    var credit = Array.isArray(release['artist-credit'])
+                        ? release['artist-credit'].map(function (part) {
+                            return typeof part === 'string' ? part : (part.name || (part.artist && part.artist.name) || '');
+                        }).join('').trim()
+                        : '';
+                    appendSearchRow(release.title, [credit, release.date].filter(Boolean).join(' · '), t('tabAlbums'), function () {
+                        addRemoteAlbum(release);
+                    });
+                });
+            }
+
+            if (tracks.length) {
+                appendSearchHeading(t('searchTracks'));
+                tracks.forEach(function (track) {
+                    appendSearchRow(track.title, track.artist && track.artist.name ? track.artist.name : '', track.preview ? 'Deezer' : t('searchTracks'), function () {
+                        addAndPlayRemoteTrack(track);
+                    });
+                });
+            }
+
+            if (!hasResults) {
+                var empty = document.createElement('div');
+                empty.className = 'search-empty-state';
+                empty.textContent = t('searchNoRemote');
+                searchResultsDropdown.appendChild(empty);
+            }
+        }
+
+        async function requestRemoteSearch(query) {
+            var base = /(^|\\.)vercel\\.app$/i.test(window.location.hostname)
+                ? window.location.origin
+                : (localStorage.getItem('mw_api_base_url') || '').replace(/\\/$/, '');
+            if (!base) return;
+
+            if (remoteSearchController) remoteSearchController.abort();
+            remoteSearchController = new AbortController();
+            var controller = remoteSearchController;
+
+            try {
+                var response = await fetch(base + '/api/search?q=' + encodeURIComponent(query), {
+                    headers: { accept: 'application/json' },
+                    signal: controller.signal
+                });
+                var data = await response.json();
+                if (!response.ok) throw new Error(data.error || ('Search error ' + response.status));
+                if (controller !== remoteSearchController || query !== searchQuery.trim()) return;
+                remoteSearchResults = data;
+                renderSearchDropdown();
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+                if (controller !== remoteSearchController || query !== searchQuery.trim()) return;
+                remoteSearchResults = { artists: [], releases: [], tracks: [], error: error.message };
+                renderSearchDropdown();
+            }
+        }
+
+        function scheduleRemoteSearch(query) {
+            if (remoteSearchTimer) clearTimeout(remoteSearchTimer);
+            if (remoteSearchController) remoteSearchController.abort();
+            remoteSearchResults = null;
+            remoteSearchQuery = query;
+            if (query.length < 2) return;
+            remoteSearchTimer = setTimeout(function () { requestRemoteSearch(query); }, 320);
+        }
+
         function renderSearchDropdown() {
             const q = searchQuery.trim().toLowerCase();
             searchClearBtn.classList.toggle('visible', searchQuery.length > 0);
@@ -1854,43 +2062,34 @@
                 return;
             }
 
+            searchResultsDropdown.replaceChildren();
             const uniqueMap = new Map();
             [...savedItems, ...listenedHistory].forEach(item => {
-                if (!uniqueMap.has(item.id)) {
-                    uniqueMap.set(item.id, item);
-                }
+                if (item && item.id && !uniqueMap.has(item.id)) uniqueMap.set(item.id, item);
             });
 
             const matches = Array.from(uniqueMap.values()).filter(item =>
-                item.title.toLowerCase().includes(q) ||
-                item.artist.toLowerCase().includes(q)
+                String(item.title || '').toLowerCase().includes(q) ||
+                String(item.artist || '').toLowerCase().includes(q)
             );
 
-            searchResultsDropdown.innerHTML = '';
-            if (matches.length === 0) {
-                const emptyDiv = document.createElement('div');
-                emptyDiv.className = 'search-empty-state';
-                emptyDiv.textContent = t('searchNoResults');
-                searchResultsDropdown.appendChild(emptyDiv);
-            } else {
-                const frag = document.createDocumentFragment();
-                matches.slice(0, 8).forEach(item => {
-                    const row = document.createElement('div');
-                    row.className = 'search-result-item';
-                    row.innerHTML = `
-                        <div class="search-result-meta">
-                            <div class="search-result-title">${item.title}</div>
-                            <div class="search-result-sub">${item.artist}</div>
-                        </div>
-                        <span class="search-result-tag">${getCategoryLabel(item.category)}</span>
-                    `;
-                    row.addEventListener('click', () => {
+            if (matches.length) {
+                appendSearchHeading(t('searchLibrary'));
+                matches.slice(0, 5).forEach(item => {
+                    appendSearchRow(item.title, item.artist, getCategoryLabel(item.category), function () {
                         playSavedItem(item);
                         hideSearchDropdown();
                     });
-                    frag.appendChild(row);
                 });
-                searchResultsDropdown.appendChild(frag);
+            }
+
+            if (q.length < 2) {
+                var more = document.createElement('div');
+                more.className = 'search-empty-state';
+                more.textContent = t('searchMoreChars');
+                searchResultsDropdown.appendChild(more);
+            } else {
+                renderRemoteSearchResults();
             }
 
             searchResultsDropdown.classList.add('visible');
@@ -1900,11 +2099,15 @@
             searchQuery = e.target.value;
             renderLibrary();
             renderHistoryShelves();
+            scheduleRemoteSearch(searchQuery.trim());
             renderSearchDropdown();
         });
 
         centerSearchInput.addEventListener('focus', () => {
             if (searchQuery.trim()) {
+                if (searchQuery.trim().length >= 2 && remoteSearchQuery !== searchQuery.trim()) {
+                    scheduleRemoteSearch(searchQuery.trim());
+                }
                 renderSearchDropdown();
             }
         });
@@ -1919,6 +2122,10 @@
         searchClearBtn.addEventListener('click', () => {
             searchQuery = '';
             centerSearchInput.value = '';
+            if (remoteSearchTimer) clearTimeout(remoteSearchTimer);
+            if (remoteSearchController) remoteSearchController.abort();
+            remoteSearchResults = null;
+            remoteSearchQuery = '';
             searchClearBtn.classList.remove('visible');
             hideSearchDropdown();
             renderLibrary();
