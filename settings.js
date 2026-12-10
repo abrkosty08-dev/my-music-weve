@@ -232,7 +232,7 @@
     });
     return input;
   }
-  function selectControl(value, options, onChange) {
+  function selectControl(value, options, onChange, menuTitle) {
     var wrapper = create('div', 'mw-settings-dropdown');
     var selectedValue = options.find(function (item) { return item.value === value; }) || options[0];
     var trigger = create('button', 'mw-settings-dropdown-trigger');
@@ -248,6 +248,10 @@
     var menu = create('div', 'mw-settings-dropdown-menu');
     menu.setAttribute('role', 'listbox');
     menu.hidden = true;
+    if (menuTitle) {
+      var heading = create('div', 'mw-settings-dropdown-heading', menuTitle.toLocaleUpperCase());
+      menu.append(heading);
+    }
 
     function closeMenu(returnFocus) {
       wrapper.classList.remove('is-open');
@@ -394,7 +398,7 @@
         { value:'auto', label:t('styleAuto') },
         { value:'classic', label:t('styleClassic') },
         { value:'minimal', label:t('styleMinimal') }
-      ], function (value) { config.headerStyle = value; save(); applyConfig(); log(t('titleStyle')); setStatus(t('saved')); });
+      ], function (value) { config.headerStyle = value; save(); applyConfig(); log(t('titleStyle')); setStatus(t('saved')); }, t('titleStyle'));
       row(s, t('titleStyle'), t('titleStyleDesc'), style);
       var dna = switchControl('showDNA', config.showDNA, function () { applyConfig(); });
       row(s, t('dnaVisible'), t('dnaVisibleDesc'), dna);
@@ -412,7 +416,7 @@
       ], function (value) {
         if (typeof setLanguage === 'function') setLanguage(value);
         config.language = value; save(); log(t('language')); renderPage('general');
-      });
+      }, t('language'));
       row(s, t('language'), t('languageDesc'), languageSelect);
       page.append(s);
     }
@@ -542,7 +546,7 @@
         { value:'dark', label:t('themeDark') }, { value:'light', label:t('themeLight') }
       ], function (value) {
         config.theme = value; save(); applyConfig(); log(t('theme')); setStatus(t('saved'));
-      });
+      }, t('theme'));
       row(s, t('theme'), t('themeDesc'), themeSelect);
       page.append(s);
       statusNode = create('div', 'mw-settings-status');
