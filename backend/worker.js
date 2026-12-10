@@ -4,6 +4,8 @@
  */
 const ALLOWED_ORIGINS = new Set([
   "https://abrkosty08-dev.github.io",
+  "http://localhost:8787",
+  "http://127.0.0.1:8787",
   "http://localhost:8788",
   "http://127.0.0.1:8788"
 ]);
@@ -63,7 +65,8 @@ export default {
         { id: "discogs", status: env.DISCOGS_TOKEN ? "ready" : "needs-secret", features: ["artist-search", "release-search"] }
       ]}, 200, origin);
       if (url.pathname === "/api/catalog") {
-        return await upstream("https://raw.githubusercontent.com/NuclearPlayer/plugin-registry/master/plugins.json", {}, 300);
+        const response = await upstream("https://raw.githubusercontent.com/NuclearPlayer/plugin-registry/master/plugins.json", {}, 300);
+        return new Response(response.body, { status: 200, headers: { ...Object.fromEntries(response.headers), "access-control-allow-origin": origin || "https://abrkosty08-dev.github.io", "vary": "Origin" } });
       }
       if (url.pathname === "/api/musicbrainz/search") {
         const query = param(url, "q", 160);
