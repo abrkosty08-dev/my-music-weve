@@ -676,13 +676,22 @@
             background-color: #e5e5e5;
         }
 
-        .dna-wrapper {
-            width: 100%;
-            height: 240px;
+        .wave-hero {
             position: relative;
-            margin: 4px 0 18px 0;
+            min-height: 240px;
             flex-shrink: 0;
+            isolation: isolate;
+        }
+
+        .dna-wrapper {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            pointer-events: none;
             contain: strict;
+            opacity: 0.72;
         }
 
         #dna-canvas {
@@ -1356,7 +1365,11 @@
 
         <!-- ПРАВАЯ ОСНОВНАЯ ЧАСТЬ -->
         <div class="main-area">
-            <header class="top-header">
+            <section class="wave-hero" aria-label="Моя волна">
+                <div class="dna-wrapper" aria-hidden="true">
+                    <canvas id="dna-canvas"></canvas>
+                </div>
+                <header class="top-header">
                 <div class="title-block">
                     <h1 id="t-main-title">Моя волна</h1>
                     <p id="now-playing-subtitle">Персональная подборка треков и рекомендаций для вас</p>
@@ -1475,10 +1488,7 @@
                     </button>
                 </div>
             </header>
-
-            <div class="dna-wrapper">
-                <canvas id="dna-canvas"></canvas>
-            </div>
+            </section>
 
             <main class="content">
                 <section class="section">
