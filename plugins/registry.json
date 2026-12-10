@@ -36,7 +36,11 @@
         "metadata"
       ],
       "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-discogs",
-      "catalogOnly": true
+      "catalogOnly": false,
+      "entry": "./plugins/discogs.js",
+      "permissions": [
+        "network"
+      ]
     },
     {
       "id": "nuclear-plugin-youtube",
@@ -128,7 +132,11 @@
         "charts"
       ],
       "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-deezer-dashboard",
-      "catalogOnly": true
+      "catalogOnly": false,
+      "entry": "./plugins/deezer-dashboard.js",
+      "permissions": [
+        "network"
+      ]
     },
     {
       "id": "nuclear-plugin-musicbrainz",
@@ -146,7 +154,11 @@
         "wikipedia"
       ],
       "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-musicbrainz",
-      "catalogOnly": true
+      "catalogOnly": false,
+      "entry": "./plugins/musicbrainz.js",
+      "permissions": [
+        "network"
+      ]
     },
     {
       "id": "nuclear-plugin-listenbrainz-dashboard",
@@ -156,7 +168,8 @@
       "version": "0.1.0",
       "category": "dashboard",
       "categories": [
-        "dashboard"
+        "dashboard",
+        "discovery"
       ],
       "tags": [
         "listenbrainz",
@@ -164,7 +177,11 @@
         "charts"
       ],
       "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-listenbrainz-dashboard",
-      "catalogOnly": true
+      "catalogOnly": false,
+      "entry": "./plugins/listenbrainz-dashboard.js",
+      "permissions": [
+        "network"
+      ]
     },
     {
       "id": "nuclear-plugin-lastfm",
