@@ -91,7 +91,7 @@ export default {
         return new Response(response.body, { status: 200, headers: { ...Object.fromEntries(response.headers), "access-control-allow-origin": origin, "vary": "Origin" } });
       }
       if (url.pathname === "/api/listenbrainz/trending") {
-        const target = "https://api.listenbrainz.org/1/popularity/top-artists?count=20";
+        const target = "https://api.listenbrainz.org/1/stats/sitewide/artists?range=week&count=20";
         const response = await upstream(target, {}, 300);
         return new Response(response.body, { status: 200, headers: { ...Object.fromEntries(response.headers), "access-control-allow-origin": origin, "vary": "Origin" } });
       }
