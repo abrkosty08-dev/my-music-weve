@@ -141,6 +141,16 @@ module.exports = async function handler(req, res) {
       res.setHeader("Cache-Control", result.cacheControl);
       return res.end(result.body);
     }
+    if (route === "/api/deezer/track") {
+      const id = param(url, "id", 20);
+      if (!/^\d+$/.test(id)) return sendJson(res, 400, { error: "A valid Deezer track id is required." });
+      const result = await upstream("https://api.deezer.com/track/" + id, {}, 30);
+      let track = null;
+      try { track = JSON.parse(result.body); } catch { track = null; }
+      if (!track || !track.id) return sendJson(res, 502, { error: "Track information is temporarily unavailable." });
+      res.setHeader("Cache-Control", "no-store");
+      return sendJson(res, 200, { track });
+    }
     if (route === "/api/deezer/artist") {
       const id = param(url, "id", 20);
       if (!/^\d+$/.test(id)) return sendJson(res, 400, { error: "A valid Deezer artist id is required." });
