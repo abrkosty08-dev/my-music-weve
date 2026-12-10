@@ -1782,7 +1782,7 @@
         </div>
     </footer>
 
-    <audio id="audio-player"></audio>
+    <audio id="audio-player" crossorigin="anonymous" preload="auto"></audio>
 
     <script>
         /* ==========================================
@@ -1826,7 +1826,8 @@
                 artistsTitle: 'Отслеживаемые артисты',
                 artistsEmpty: 'Здесь появятся твои любимые артисты',
                 artistsHint: 'Нажми ♥ рядом с артистом в поиске или в его профиле',
-                defaultArtist: 'Сохранённый трек'
+                defaultArtist: 'Сохранённый трек',
+                playbackFailed: 'Не удалось воспроизвести трек. Если это старый загруженный файл, добавь его через «+ Сохранить» ещё раз.'
             },
             en: {
                 pageTitle: 'My Wave — DNA',
@@ -1865,7 +1866,8 @@
                 artistsTitle: 'Followed artists',
                 artistsEmpty: 'Your favorite artists will appear here',
                 artistsHint: 'Click ♥ next to an artist in search or on their profile',
-                defaultArtist: 'Saved track'
+                defaultArtist: 'Saved track',
+                playbackFailed: 'Could not play this track. If it is an older uploaded file, add it again with “+ Save”.'
             },
             it: {
                 pageTitle: 'La mia onda — DNA',
@@ -1904,7 +1906,8 @@
                 artistsTitle: 'Artisti seguiti',
                 artistsEmpty: 'Qui appariranno i tuoi artisti preferiti',
                 artistsHint: 'Clicca ♥ accanto a un artista nella ricerca o sul profilo',
-                defaultArtist: 'Brano salvato'
+                defaultArtist: 'Brano salvato',
+                playbackFailed: 'Impossibile riprodurre questo brano. Se è un vecchio file caricato, aggiungilo di nuovo con “+ Salva”.'
             }
         };
 
@@ -1937,6 +1940,8 @@
         let sessionUrls = {};
         let currentTab = 'all';
         let currentPlayingId = null;
+        let playbackRequestId = 0;
+        let localAudioDbPromise = null;
         let searchQuery = '';
         let remoteSearchResults = null;
         let remoteSearchQuery = '';
@@ -1950,7 +1955,55 @@
         const badgeColors = ['#1db954', '#ff453a', '#ffd60a', '#64d2ff', '#bf5af2', '#ff9f0a'];
 
         const audio = document.getElementById('audio-player');
+        // Set CORS mode before any source is assigned. Without this, Web Audio
+        // (including the Equalizer plugin) receives silence from Deezer previews.
+        audio.crossOrigin = 'anonymous';
+        audio.preload = 'auto';
         audio.volume = 0.85;
+
+        function openLocalAudioDatabase() {
+            if (!window.indexedDB) return Promise.reject(new Error('IndexedDB is unavailable.'));
+            if (!localAudioDbPromise) {
+                localAudioDbPromise = new Promise(function (resolve, reject) {
+                    var request = window.indexedDB.open('MusicWaveLocalAudio', 1);
+                    request.onupgradeneeded = function () {
+                        var db = request.result;
+                        if (!db.objectStoreNames.contains('tracks')) db.createObjectStore('tracks');
+                    };
+                    request.onsuccess = function () {
+                        var db = request.result;
+                        db.onversionchange = function () { db.close(); };
+                        resolve(db);
+                    };
+                    request.onerror = function () {
+                        reject(request.error || new Error('Could not open local audio storage.'));
+                    };
+                });
+            }
+            return localAudioDbPromise;
+        }
+
+        function saveLocalAudioFile(id, file) {
+            return openLocalAudioDatabase().then(function (db) {
+                return new Promise(function (resolve, reject) {
+                    var transaction = db.transaction('tracks', 'readwrite');
+                    transaction.objectStore('tracks').put(file, id);
+                    transaction.oncomplete = function () { resolve(true); };
+                    transaction.onerror = function () { reject(transaction.error || new Error('Could not save audio file.')); };
+                    transaction.onabort = function () { reject(transaction.error || new Error('Audio storage was interrupted.')); };
+                });
+            });
+        }
+
+        function loadLocalAudioFile(id) {
+            return openLocalAudioDatabase().then(function (db) {
+                return new Promise(function (resolve, reject) {
+                    var request = db.transaction('tracks', 'readonly').objectStore('tracks').get(id);
+                    request.onsuccess = function () { resolve(request.result || null); };
+                    request.onerror = function () { reject(request.error || new Error('Could not load saved audio.')); };
+                });
+            });
+        }
 
         const libraryList = document.getElementById('library-list');
         const saveInput = document.getElementById('save-audio-input');
@@ -2492,6 +2545,8 @@
                 title: track.title || 'Unknown track',
                 artist: track.artist && track.artist.name ? track.artist.name : 'Deezer',
                 category: 'track',
+                source: 'deezer',
+                externalId: String(track.id),
                 cover: album.cover_big || album.cover_medium || album.cover || fallbackCover || ''
             });
             if (track.preview) {
@@ -2845,8 +2900,9 @@
             });
         });
 
-        saveInput.addEventListener('change', (e) => {
+        saveInput.addEventListener('change', async (e) => {
             const files = Array.from(e.target.files);
+            const audioSaveTasks = [];
             files.forEach(file => {
                 const id = 'track_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
                 const rawName = file.name.replace(/\.[^/.]+$/, "");
@@ -2860,6 +2916,9 @@
                 }
 
                 sessionUrls[id] = URL.createObjectURL(file);
+                audioSaveTasks.push(saveLocalAudioFile(id, file).catch(function (error) {
+                    console.warn('[MusicWave] Could not persist local audio file:', error);
+                }));
 
                 savedItems.unshift({
                     id: id,
@@ -2870,6 +2929,7 @@
             });
 
             localStorage.setItem('mySavedMusic', JSON.stringify(savedItems));
+            await Promise.all(audioSaveTasks);
             renderLibrary();
             if (searchQuery.trim()) {
                 renderSearchDropdown();
@@ -3062,10 +3122,50 @@
             }
         }
 
-        function playSavedItem(item) {
+        async function resolvePlayableAudioUrl(item) {
+            if (sessionUrls[item.id]) return sessionUrls[item.id];
+
+            // Restore uploaded local tracks from IndexedDB after a page reload.
+            try {
+                var storedFile = await loadLocalAudioFile(item.id);
+                if (storedFile) {
+                    sessionUrls[item.id] = URL.createObjectURL(storedFile);
+                    return sessionUrls[item.id];
+                }
+            } catch (error) {
+                console.warn('[MusicWave] Could not restore local audio:', error);
+            }
+
+            // Deezer preview URLs expire, so refresh them using the stable track ID.
+            var deezerId = item.externalId || '';
+            if (!deezerId && String(item.id || '').startsWith('deezer-track-')) {
+                deezerId = String(item.id).slice('deezer-track-'.length);
+            }
+            if (deezerId && /^[0-9]+$/.test(String(deezerId))) {
+                var apiBase = window.location.hostname.endsWith('vercel.app')
+                    ? window.location.origin
+                    : (localStorage.getItem('mw_api_base_url') || '').replace(/\/$/, '');
+                if (apiBase) {
+                    var response = await fetch(apiBase + '/api/deezer/track?id=' + encodeURIComponent(deezerId), {
+                        headers: { accept: 'application/json' }
+                    });
+                    var payload = await response.json();
+                    if (!response.ok) throw new Error(payload.error || 'Could not refresh the track preview.');
+                    var previewUrl = trustedDeezerPreview(payload.track && payload.track.preview);
+                    if (previewUrl) {
+                        sessionUrls[item.id] = previewUrl;
+                        return previewUrl;
+                    }
+                }
+            }
+            return '';
+        }
+
+        async function playSavedItem(item) {
+            var requestId = ++playbackRequestId;
             currentPlayingId = item.id;
-            subtitleEl.textContent = `${t('nowPlaying')}: ${item.title} — ${item.artist}`;
             updateBottomTrackSlot(item);
+            setPlayState(false);
 
             const historyEnabled = !window.MusicWaveSettingsState || window.MusicWaveSettingsState.historyEnabled !== false;
             if (historyEnabled) {
@@ -3073,13 +3173,29 @@
                 localStorage.setItem('myListenedHistory', JSON.stringify(listenedHistory));
             }
 
-            if (sessionUrls[item.id]) {
-                audio.src = sessionUrls[item.id];
-                audio.play().catch(() => {});
-            }
-            setPlayState(true);
             renderLibrary();
             renderHistoryShelves();
+
+            try {
+                var playableUrl = await resolvePlayableAudioUrl(item);
+                if (requestId !== playbackRequestId) return;
+                if (!playableUrl) throw new Error('No playable audio source was found.');
+
+                // Keep CORS enabled for MediaElementAudioSourceNode and the equalizer.
+                audio.crossOrigin = 'anonymous';
+                audio.src = playableUrl;
+                audio.load();
+                await audio.play();
+
+                if (requestId !== playbackRequestId) return;
+                subtitleEl.textContent = `${t('nowPlaying')}: ${item.title} — ${item.artist}`;
+                setPlayState(true);
+            } catch (error) {
+                if (requestId !== playbackRequestId) return;
+                console.error('[MusicWave] Playback failed:', error);
+                subtitleEl.textContent = t('playbackFailed');
+                setPlayState(false);
+            }
         }
 
         function setPlayState(playing) {
@@ -3094,16 +3210,21 @@
         function togglePlayPause() {
             if (!isActive) {
                 if (audio.src) {
-                    audio.play().catch(() => {});
+                    audio.play().then(function () {
+                        setPlayState(true);
+                    }).catch(function (error) {
+                        console.error('[MusicWave] Playback could not start:', error);
+                        setPlayState(false);
+                        subtitleEl.textContent = t('playbackFailed');
+                    });
                 } else if (savedItems.length > 0) {
                     playSavedItem(savedItems[0]);
                     return;
+                } else {
+                    setPlayState(false);
                 }
-                setPlayState(true);
             } else {
-                if (audio.src) {
-                    audio.pause();
-                }
+                if (audio.src) audio.pause();
                 setPlayState(false);
             }
         }
@@ -3131,7 +3252,10 @@
         audio.addEventListener('ended', () => {
             if (isRepeat) {
                 audio.currentTime = 0;
-                audio.play().catch(() => {});
+                audio.play().catch(function (error) {
+                    console.error('[MusicWave] Repeat playback failed:', error);
+                    setPlayState(false);
+                });
             } else if (!window.MusicWaveSettingsState || window.MusicWaveSettingsState.autoNext !== false) {
                 stepTrack(1);
             } else {
