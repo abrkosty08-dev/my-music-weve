@@ -20,6 +20,610 @@
       "permissions": [
         "audio"
       ]
+    },
+    {
+      "id": "nuclear-plugin-discogs",
+      "name": "Discogs",
+      "description": "Fetch artist and album metadata from Discogs",
+      "author": "nukeop",
+      "version": "0.2.0",
+      "category": "metadata",
+      "categories": [
+        "metadata"
+      ],
+      "tags": [
+        "discogs",
+        "metadata"
+      ],
+      "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-discogs",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-youtube",
+      "name": "YouTube",
+      "description": "A streaming provider plugin that plays audio from Youtube using yt-dlp",
+      "author": "nukeop",
+      "version": "0.1.3",
+      "category": "streaming",
+      "categories": [
+        "streaming"
+      ],
+      "tags": [
+        "youtube",
+        "streaming",
+        "yt-dlp"
+      ],
+      "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-youtube",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-bandcamp",
+      "name": "Bandcamp",
+      "description": "Browse and play music from Bandcamp",
+      "author": "nukeop",
+      "version": "1.1.3",
+      "category": "metadata",
+      "categories": [
+        "metadata",
+        "streaming"
+      ],
+      "tags": [
+        "bandcamp",
+        "metadata",
+        "streaming"
+      ],
+      "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-bandcamp",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-soundcloud",
+      "name": "SoundCloud",
+      "description": "Browse and play music from SoundCloud",
+      "author": "nukeop",
+      "version": "0.3.0",
+      "category": "streaming",
+      "categories": [
+        "metadata",
+        "streaming"
+      ],
+      "tags": [
+        "soundcloud",
+        "metadata",
+        "streaming"
+      ],
+      "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-soundcloud",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-something",
+      "name": "Spotify",
+      "description": "Fetch artist, album, and track metadata from Spotify",
+      "author": "nukeop",
+      "version": "0.3.0",
+      "category": "metadata",
+      "categories": [
+        "metadata",
+        "playlists"
+      ],
+      "tags": [
+        "metadata"
+      ],
+      "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-something",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-deezer-dashboard",
+      "name": "Deezer Dashboard",
+      "description": "Charts, trending artists, editorial playlists, and new releases from Deezer",
+      "author": "nukeop",
+      "version": "0.2.1",
+      "category": "dashboard",
+      "categories": [
+        "dashboard",
+        "playlists"
+      ],
+      "tags": [
+        "deezer",
+        "dashboard",
+        "charts"
+      ],
+      "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-deezer-dashboard",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-musicbrainz",
+      "name": "MusicBrainz",
+      "description": "Search, artist pages, and album details from MusicBrainz with Wikipedia bios and Cover Art Archive artwork",
+      "author": "nukeop",
+      "version": "0.1.0",
+      "category": "metadata",
+      "categories": [
+        "metadata"
+      ],
+      "tags": [
+        "musicbrainz",
+        "metadata",
+        "wikipedia"
+      ],
+      "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-musicbrainz",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-listenbrainz-dashboard",
+      "name": "ListenBrainz Dashboard",
+      "description": "Charts, trending artists, top albums, and new releases from ListenBrainz",
+      "author": "nukeop",
+      "version": "0.1.0",
+      "category": "dashboard",
+      "categories": [
+        "dashboard"
+      ],
+      "tags": [
+        "listenbrainz",
+        "dashboard",
+        "charts"
+      ],
+      "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-listenbrainz-dashboard",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-lastfm",
+      "name": "Last.fm",
+      "description": "Scrobble tracks and update Now Playing on your Last.fm profile",
+      "author": "nukeop",
+      "version": "0.2.2",
+      "category": "scrobbling",
+      "categories": [
+        "discovery",
+        "scrobbling"
+      ],
+      "tags": [
+        "lastfm",
+        "scrobbling"
+      ],
+      "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-lastfm",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-youtube-playlists",
+      "name": "YouTube Playlists",
+      "description": "Import YouTube playlists by URL",
+      "author": "nukeop",
+      "version": "0.1.0",
+      "category": "other",
+      "categories": [
+        "playlists"
+      ],
+      "tags": [
+        "youtube",
+        "playlists",
+        "yt-dlp"
+      ],
+      "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-youtube-playlists",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-khinsider",
+      "name": "KHInsider",
+      "description": "Browse and play video game soundtracks from KHInsider",
+      "author": "nukeop",
+      "version": "0.1.1",
+      "category": "metadata",
+      "categories": [
+        "metadata",
+        "streaming"
+      ],
+      "tags": [
+        "khinsider",
+        "vgm",
+        "game-soundtracks",
+        "metadata",
+        "streaming"
+      ],
+      "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-khinsider",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-omnisource",
+      "name": "OmniSource",
+      "description": "Multi-source streaming and metadata: fans out searches to YouTube, SoundCloud, Bandcamp, and MusicBrainz in parallel with automatic scoring. Includes YouTube playlist search in the Albums tab.",
+      "author": "chrislueders",
+      "version": "1.0.1",
+      "category": "streaming",
+      "categories": [
+        "streaming",
+        "metadata"
+      ],
+      "tags": [
+        "youtube",
+        "soundcloud",
+        "bandcamp",
+        "musicbrainz",
+        "streaming",
+        "metadata",
+        "playlists",
+        "multi-source"
+      ],
+      "sourceRepo": "https://github.com/chrislueders/nuclear-plugin-omnisource",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-bandcamp-dashboard",
+      "name": "Bandcamp Dashboard",
+      "description": "Browse Bandcamp's Album of the Day, New & Notable releases, and Bandcamp Weekly radio shows",
+      "author": "chrislueders",
+      "version": "0.1.1",
+      "category": "dashboard",
+      "categories": [
+        "dashboard"
+      ],
+      "tags": [
+        "bandcamp",
+        "dashboard",
+        "discovery",
+        "radio",
+        "album-of-the-day"
+      ],
+      "sourceRepo": "https://github.com/chrislueders/nuclear-plugin-bandcamp-dashboard",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-mediasession",
+      "name": "MediaSession",
+      "description": "Exposes Nuclear's playback to your desktop's media controls.",
+      "author": "rkben",
+      "version": "0.1.0",
+      "category": "other",
+      "categories": [
+        "other"
+      ],
+      "tags": [],
+      "sourceRepo": "https://github.com/rkben/nuclear-plugin-mediasession",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-youtube-liked-songs-sync",
+      "name": "Youtube Liked Songs Sync",
+      "description": "Syncs YouTube Music Liked Songs to Nuclear local playlists",
+      "author": "esershnr",
+      "version": "0.1.0",
+      "category": "playlists",
+      "categories": [
+        "playlists"
+      ],
+      "tags": [],
+      "sourceRepo": "https://github.com/esershnr/nuclear-plugin-youtube-liked-songs-sync",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-soundcloud-dashboard",
+      "name": "SoundCloud Dashboard",
+      "description": "Charts and editorial picks from SoundCloud, or your own likes, follows, listening history and personalised recommendations",
+      "author": "dasim427",
+      "version": "0.6.0",
+      "category": "dashboard",
+      "categories": [
+        "dashboard",
+        "playlists"
+      ],
+      "tags": [
+        "soundcloud",
+        "dashboard",
+        "charts",
+        "recommendations",
+        "playlists"
+      ],
+      "sourceRepo": "https://github.com/dasim427/nuclear-plugin-soundcloud-dashboard",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-netease",
+      "name": "NetEase Cloud Music",
+      "description": "Search, browse, and stream music from NetEase Cloud Music using yt-dlp",
+      "author": "nukeop",
+      "version": "0.1.1",
+      "category": "metadata",
+      "categories": [
+        "metadata",
+        "streaming"
+      ],
+      "tags": [
+        "netease",
+        "chinese",
+        "metadata",
+        "streaming",
+        "yt-dlp"
+      ],
+      "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-netease",
+      "catalogOnly": true
+    },
+    {
+      "id": "nucleartube",
+      "name": "NuclearTube",
+      "description": "High-performance YouTube music search, playlist extraction, and streaming provider for Nuclear utilizing yt-dlp",
+      "author": "iJonyDev",
+      "version": "1.1.0",
+      "category": "streaming",
+      "categories": [
+        "streaming",
+        "metadata"
+      ],
+      "tags": [
+        "youtube",
+        "streaming",
+        "metadata",
+        "yt-dlp",
+        "audio"
+      ],
+      "sourceRepo": "https://github.com/JonyDevProjects/yt-provider",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-mini-player",
+      "name": "Mini Player",
+      "description": "Floating mini player with synced lyrics from LRCLib, Netease, Kugou, Genius, and OVH, plus resizable UI, ambient artwork glow, and media key support",
+      "author": "visadaking",
+      "version": "1.9.4",
+      "category": "lyrics",
+      "categories": [
+        "lyrics",
+        "other"
+      ],
+      "tags": [
+        "lyrics",
+        "mini-player",
+        "synced-lyrics",
+        "lrclib",
+        "media-controls"
+      ],
+      "sourceRepo": "https://github.com/visadaking/nuclear-mini-player",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-lrclib",
+      "name": "LRCLIB",
+      "description": "Lyrics plugin using LRCLIB, a free and open database of lyrics",
+      "author": "nukeop",
+      "version": "0.1.0",
+      "category": "lyrics",
+      "categories": [
+        "lyrics"
+      ],
+      "tags": [
+        "lyrics",
+        "synced-lyrics",
+        "lrclib"
+      ],
+      "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-lrclib",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-kugou",
+      "name": "Kugou",
+      "description": "Lyrics plugin using Kugou",
+      "author": "nukeop",
+      "version": "0.1.1",
+      "category": "lyrics",
+      "categories": [
+        "lyrics"
+      ],
+      "tags": [
+        "lyrics",
+        "synced-lyrics",
+        "kugou",
+        "chinese",
+        "translation"
+      ],
+      "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-kugou",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-lrc-red",
+      "name": "lrc.red",
+      "description": "Lyrics plugin using lrc.red, with word-synced lyrics",
+      "author": "nukeop",
+      "version": "0.1.0",
+      "category": "lyrics",
+      "categories": [
+        "lyrics"
+      ],
+      "tags": [
+        "lyrics",
+        "synced-lyrics",
+        "word-synced-lyrics",
+        "lrc-red"
+      ],
+      "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-lrc-red",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-qq-music",
+      "name": "QQ Music",
+      "description": "Lyrics plugin using QQ Music",
+      "author": "nukeop",
+      "version": "0.1.0",
+      "category": "lyrics",
+      "categories": [
+        "lyrics"
+      ],
+      "tags": [
+        "lyrics",
+        "synced-lyrics",
+        "word-synced-lyrics",
+        "qq-music"
+      ],
+      "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-qq-music",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-monochrome",
+      "name": "Monochrome",
+      "description": "Metadata and lossless streaming from Monochrome",
+      "author": "nukeop",
+      "version": "1.0.0",
+      "category": "metadata",
+      "categories": [
+        "metadata",
+        "streaming"
+      ],
+      "tags": [
+        "metadata",
+        "streaming",
+        "lossless",
+        "flac",
+        "monochrome"
+      ],
+      "sourceRepo": "https://github.com/NuclearPlayer/nuclear-plugin-monochrome",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-spotify-home",
+      "name": "Home & Liked Songs for Spotify",
+      "description": "Spotify home in Nuclear: your Daily Mixes, new releases from your artists, Top 50 charts and Liked Songs as sidebar tabs, plus content for the Dashboard",
+      "author": "Takayom1",
+      "version": "1.0.0",
+      "category": "dashboard",
+      "categories": [
+        "dashboard",
+        "playlists"
+      ],
+      "tags": [
+        "spotify",
+        "liked-songs",
+        "daily-mix",
+        "charts",
+        "new-releases",
+        "dashboard"
+      ],
+      "sourceRepo": "https://github.com/Takayom1/nuclear-plugin-spotify-sync",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-txt-queue",
+      "name": "TXT Queue",
+      "description": "Import songs from a TXT file into the Nuclear Player queue",
+      "author": "EvgenchikS",
+      "version": "1.0.2",
+      "category": "other",
+      "categories": [
+        "other"
+      ],
+      "tags": [
+        "txt",
+        "queue",
+        "playlist",
+        "import"
+      ],
+      "sourceRepo": "https://github.com/EvgenchikS2/Nuclear_Player_txt_queue",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-subsonic",
+      "name": "Subsonic",
+      "description": "Your Subsonic/OpenSubsonic library (Navidrome, Gonic, Airsonic…): search, streaming, lyrics, dashboard, discovery, synced playlists and favorites, scrobbling.",
+      "author": "cbrunie",
+      "version": "0.6.2",
+      "category": "streaming",
+      "categories": [
+        "streaming",
+        "metadata",
+        "playlists",
+        "lyrics",
+        "scrobbling",
+        "dashboard",
+        "discovery"
+      ],
+      "tags": [
+        "subsonic",
+        "opensubsonic",
+        "navidrome",
+        "self-hosted",
+        "library"
+      ],
+      "sourceRepo": "https://github.com/cbrunie/nuclear-plugin-subsonic",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-spotify-account-sync",
+      "name": "Spotify Account Sync",
+      "description": "Sync public Spotify profile playlists and playlist URLs into Nuclear with no login or API keys required",
+      "author": "ivan-petrovich1",
+      "version": "1.0.1",
+      "category": "playlists",
+      "categories": [
+        "playlists"
+      ],
+      "tags": [
+        "spotify",
+        "playlists",
+        "sync",
+        "import"
+      ],
+      "sourceRepo": "https://github.com/ivan-petrovich1/nuclear-plugin-spotify-account-sync",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-mini-lyrics",
+      "name": "Mini Lyrics Player",
+      "description": "Live synced lyric ticker bar docked above Nuclear's player bar with click-to-open lyrics, bar toggle, and LRCLIB fallback",
+      "author": "ivan-petrovich1",
+      "version": "1.0.1",
+      "category": "lyrics",
+      "categories": [
+        "lyrics",
+        "other"
+      ],
+      "tags": [
+        "lyrics",
+        "synced-lyrics",
+        "lrclib",
+        "player-bar"
+      ],
+      "sourceRepo": "https://github.com/ivan-petrovich1/nuclear-plugin-mini-lyrics",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-plugin-personalized-dashboard",
+      "name": "Personalized Dashboard",
+      "description": "Personalized music dashboard built from your playlists, favorites, and listening activity — recommendations, artist shelves, similar artists, mixes, and Forgotten Gem",
+      "author": "ivan-petrovich1",
+      "version": "1.1.0",
+      "category": "dashboard",
+      "categories": [
+        "dashboard",
+        "discovery"
+      ],
+      "tags": [
+        "dashboard",
+        "discovery",
+        "recommendations",
+        "for-you",
+        "mixes",
+        "radio"
+      ],
+      "sourceRepo": "https://github.com/ivan-petrovich1/nuclear-plugin-personalized-dashboard",
+      "catalogOnly": true
+    },
+    {
+      "id": "nuclear-mini-player-mobile",
+      "name": "Mini Player Mobile",
+      "description": "Mobile-friendly mini player with synced lyrics, queue/playlists, theme sync, and resilient host-API integration.",
+      "author": "visadaking",
+      "version": "1.0.0-beta.0",
+      "category": "lyrics",
+      "categories": [
+        "lyrics",
+        "other"
+      ],
+      "tags": [
+        "mini-player",
+        "mobile",
+        "lyrics",
+        "synced-lyrics",
+        "queue"
+      ],
+      "sourceRepo": "https://github.com/visadaking/nuclear-mini-player-mobile",
+      "catalogOnly": true
     }
   ]
 }
