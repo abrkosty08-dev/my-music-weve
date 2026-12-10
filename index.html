@@ -183,6 +183,38 @@
             font-size: 18px;
             color: #8e8e93;
             flex-shrink: 0;
+            overflow: hidden;
+            padding: 0;
+        }
+
+        .mw-artwork {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, #25344a, #3c2850);
+        }
+
+        .mw-artwork img {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .mw-artwork-fallback {
+            position: relative;
+            z-index: 1;
+            color: rgba(255, 255, 255, 0.88);
+            font-size: 27px;
+            line-height: 1;
+            font-weight: 700;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+            user-select: none;
         }
 
         .lib-item.artist-type .lib-cover {
@@ -850,10 +882,49 @@
             background-color: #18181d;
             color: #ffffff;
             cursor: pointer;
+            height: auto;
+            min-height: 132px;
+            display: flex;
+            align-items: stretch;
+            justify-content: flex-start;
+            gap: 7px;
+            text-align: left;
         }
 
         .empty-card.filled:hover {
             background-color: #222229;
+        }
+
+        .quick-cover {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            flex: 0 0 auto;
+            border-radius: 8px;
+        }
+
+        .quick-card-copy {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .quick-card-title,
+        .quick-card-artist {
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .quick-card-title {
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .quick-card-artist {
+            color: #8e8e93;
+            font-size: 11px;
         }
 
         .mix-grid {
@@ -905,6 +976,7 @@
 
         .mix-badge {
             position: absolute;
+            z-index: 2;
             bottom: 10px;
             left: 0;
             right: 12px;
@@ -1976,7 +2048,16 @@
 
         function addRemoteLibraryItem(item) {
             var existing = savedItems.find(function (saved) { return saved.id === item.id; });
-            if (existing) return existing;
+            if (existing) {
+                Object.keys(item).forEach(function (key) {
+                    if ((existing[key] === undefined || existing[key] === null || existing[key] === '') && item[key]) {
+                        existing[key] = item[key];
+                    }
+                });
+                localStorage.setItem('mySavedMusic', JSON.stringify(savedItems));
+                renderLibrary();
+                return existing;
+            }
             savedItems.unshift(item);
             localStorage.setItem('mySavedMusic', JSON.stringify(savedItems));
             renderLibrary();
@@ -2053,6 +2134,72 @@
             } catch (error) { return ''; }
         }
 
+        function getMusicArtworkUrl(item) {
+            if (!item) return '';
+            var savedVersion = item.id ? savedItems.find(function (saved) { return saved.id === item.id; }) : null;
+            var album = item.album || {};
+            var savedAlbum = savedVersion && savedVersion.album ? savedVersion.album : {};
+            var candidates = [
+                item.cover, item.coverUrl, item.artwork, item.image, item.picture,
+                album.cover_xl, album.cover_big, album.cover_medium, album.cover,
+                savedVersion && savedVersion.cover,
+                savedVersion && savedVersion.coverUrl,
+                savedVersion && savedVersion.artwork,
+                savedAlbum.cover_xl, savedAlbum.cover_big, savedAlbum.cover_medium, savedAlbum.cover
+            ];
+            for (var i = 0; i < candidates.length; i++) {
+                var safeUrl = trustedDeezerImage(candidates[i]);
+                if (safeUrl) return safeUrl;
+            }
+            return '';
+        }
+
+        function createArtworkElement(item, extraClass) {
+            var artwork = document.createElement('div');
+            artwork.className = 'mw-artwork' + (extraClass ? ' ' + extraClass : '');
+            var title = item && item.title ? item.title : 'Music';
+            var artist = item && item.artist ? item.artist : '';
+            artwork.setAttribute('role', 'img');
+            artwork.setAttribute('aria-label', title + (artist ? ' — ' + artist : ''));
+
+            var palettes = [
+                ['#26364f', '#59406d'], ['#1e4945', '#263a62'],
+                ['#5a3445', '#26324f'], ['#53432c', '#34315b'],
+                ['#24465c', '#4b3157'], ['#3b3b58', '#23504d']
+            ];
+            var seedText = title + '|' + artist;
+            var seed = 0;
+            for (var j = 0; j < seedText.length; j++) seed = (seed * 31 + seedText.charCodeAt(j)) >>> 0;
+            var palette = palettes[seed % palettes.length];
+            artwork.style.background = 'linear-gradient(135deg, ' + palette[0] + ', ' + palette[1] + ')';
+
+            function showFallback() {
+                if (artwork.querySelector('.mw-artwork-fallback')) return;
+                var fallback = document.createElement('span');
+                fallback.className = 'mw-artwork-fallback';
+                fallback.setAttribute('aria-hidden', 'true');
+                fallback.textContent = '♫';
+                artwork.appendChild(fallback);
+            }
+
+            var imageUrl = getMusicArtworkUrl(item);
+            if (imageUrl) {
+                var image = document.createElement('img');
+                image.alt = '';
+                image.loading = 'lazy';
+                image.decoding = 'async';
+                image.src = imageUrl;
+                image.addEventListener('error', function () {
+                    image.remove();
+                    showFallback();
+                }, { once: true });
+                artwork.appendChild(image);
+            } else {
+                showFallback();
+            }
+            return artwork;
+        }
+
         function trustedDeezerPreview(url) {
             try {
                 var parsed = new URL(url);
@@ -2105,7 +2252,8 @@
                 id: 'deezer-artist-' + artist.id,
                 title: artist.name || 'Unknown artist',
                 artist: artist.nb_fan ? Number(artist.nb_fan).toLocaleString() + ' fans · Deezer' : 'Deezer',
-                category: 'artist'
+                category: 'artist',
+                cover: artist.picture_medium || artist.picture || ''
             });
             activateLibraryTab('artist');
             subtitleEl.textContent = item.title + ' — ' + t('searchAddArtist');
@@ -2168,8 +2316,8 @@
                     var noTracks = document.createElement('div'); noTracks.className = 'mw-detail-muted'; noTracks.textContent = 'No tracks available.'; trackSection.append(noTracks);
                 }
                 tracks.slice(0, 10).forEach(function (track) {
-                    appendDetailRow(trackSection, track.title, track.duration ? Math.floor(track.duration / 60) + ':' + String(track.duration % 60).padStart(2, '0') : '', '', track.preview ? t('searchPlayPreview') : '', function () {
-                        addAndPlayRemoteTrack(track);
+                    appendDetailRow(trackSection, track.title, track.duration ? Math.floor(track.duration / 60) + ':' + String(track.duration % 60).padStart(2, '0') : '', track.album && (track.album.cover_medium || track.album.cover) || '', track.preview ? t('searchPlayPreview') : '', function () {
+                        addAndPlayRemoteTrack(track, data.artist.picture_medium || data.artist.picture);
                         closeMusicDetail();
                     });
                 });
@@ -2234,7 +2382,7 @@
                 save.textContent = t('searchAddAlbum');
                 save.addEventListener('click', function () {
                     var artistName = data.album.artist && data.album.artist.name ? data.album.artist.name : 'Deezer';
-                    addRemoteLibraryItem({ id: 'deezer-album-' + data.album.id, title: data.album.title, artist: artistName + (data.album.release_date ? ' · ' + data.album.release_date : ''), category: 'album' });
+                    addRemoteLibraryItem({ id: 'deezer-album-' + data.album.id, title: data.album.title, artist: artistName + (data.album.release_date ? ' · ' + data.album.release_date : ''), category: 'album', cover: data.album.cover_big || data.album.cover_medium || data.album.cover || '' });
                     activateLibraryTab('album');
                     save.textContent = '✓ ' + t('alreadyInstalled');
                 });
@@ -2244,7 +2392,7 @@
                 var section = appendDetailSection(dialog.body, t('searchTracks'));
                 (Array.isArray(data.tracks) ? data.tracks : []).forEach(function (track) {
                     appendDetailRow(section, track.title, track.duration ? Math.floor(track.duration / 60) + ':' + String(track.duration % 60).padStart(2, '0') : '', '', track.preview ? t('searchPlayPreview') : '', function () {
-                        addAndPlayRemoteTrack(track);
+                        addAndPlayRemoteTrack(track, data.album.cover_big || data.album.cover_medium || data.album.cover);
                         closeMusicDetail();
                     });
                 });
@@ -2266,12 +2414,14 @@
             openAlbumProfile(release);
         }
 
-        function addAndPlayRemoteTrack(track) {
+        function addAndPlayRemoteTrack(track, fallbackCover) {
+            var album = track.album || {};
             var item = addRemoteLibraryItem({
                 id: 'deezer-track-' + track.id,
                 title: track.title || 'Unknown track',
                 artist: track.artist && track.artist.name ? track.artist.name : 'Deezer',
-                category: 'track'
+                category: 'track',
+                cover: album.cover_big || album.cover_medium || album.cover || fallbackCover || ''
             });
             if (track.preview) {
                 sessionUrls[item.id] = track.preview;
@@ -2685,21 +2835,30 @@
                     const div = document.createElement('div');
                     div.className = 'lib-item' + (item.category === 'artist' ? ' artist-type' : '') + (currentPlayingId === item.id ? ' playing' : '');
                     
-                    div.innerHTML = `
-                        <div class="lib-cover">🎵</div>
-                        <div class="lib-info">
-                            <div class="lib-name">${item.title}</div>
-                            <div class="lib-sub">${getCategoryLabel(item.category)} • ${item.artist}</div>
-                        </div>
-                        <button class="del-item-btn" title="✕">✕</button>
-                    `;
+                    const cover = createArtworkElement(item, 'lib-cover');
+                    const info = document.createElement('div');
+                    info.className = 'lib-info';
+                    const name = document.createElement('div');
+                    name.className = 'lib-name';
+                    name.textContent = item.title || 'Unknown';
+                    const sub = document.createElement('div');
+                    sub.className = 'lib-sub';
+                    sub.textContent = getCategoryLabel(item.category) + ' • ' + (item.artist || '');
+                    info.append(name, sub);
+                    const deleteButton = document.createElement('button');
+                    deleteButton.className = 'del-item-btn';
+                    deleteButton.type = 'button';
+                    deleteButton.title = '✕';
+                    deleteButton.setAttribute('aria-label', 'Удалить ' + (item.title || 'трек'));
+                    deleteButton.textContent = '✕';
+                    div.append(cover, info, deleteButton);
 
                     div.addEventListener('click', (e) => {
                         if (e.target.classList.contains('del-item-btn')) return;
                         playSavedItem(item);
                     });
 
-                    div.querySelector('.del-item-btn').addEventListener('click', () => {
+                    deleteButton.addEventListener('click', () => {
                         savedItems = savedItems.filter(x => x.id !== item.id);
                         listenedHistory = listenedHistory.filter(x => x.id !== item.id);
                         localStorage.setItem('mySavedMusic', JSON.stringify(savedItems));
@@ -2739,7 +2898,17 @@
                 const item = sourceHistory[idx];
                 if (item) {
                     card.className = 'empty-card filled';
-                    card.innerHTML = `<strong style="font-size:13px; margin-bottom:4px;">${item.title}</strong><span style="font-size:11px; color:#8e8e93;">${item.artist}</span>`;
+                    const cover = createArtworkElement(item, 'quick-cover');
+                    const copy = document.createElement('div');
+                    copy.className = 'quick-card-copy';
+                    const title = document.createElement('strong');
+                    title.className = 'quick-card-title';
+                    title.textContent = item.title || 'Unknown';
+                    const artist = document.createElement('span');
+                    artist.className = 'quick-card-artist';
+                    artist.textContent = item.artist || '';
+                    copy.append(title, artist);
+                    card.append(cover, copy);
                     card.onclick = () => playSavedItem(item);
                 } else {
                     card.className = 'empty-card';
@@ -2756,13 +2925,16 @@
                 if (item) {
                     const accent = badgeColors[i % badgeColors.length];
                     card.className = 'mix-card has-track';
-                    card.innerHTML = `
-                        <div class="mix-cover">
-                            <span style="font-size: 32px;">🎧</span>
-                            <div class="mix-badge" style="border-left-color: ${accent};">${item.title}: ${t('mixSuffix')}</div>
-                        </div>
-                        <div class="mix-desc">${item.artist} ${t('mixOf')}</div>
-                    `;
+                    const cover = createArtworkElement(item, 'mix-cover');
+                    const badge = document.createElement('div');
+                    badge.className = 'mix-badge';
+                    badge.style.borderLeftColor = accent;
+                    badge.textContent = (item.title || 'Music') + ': ' + t('mixSuffix');
+                    cover.appendChild(badge);
+                    const description = document.createElement('div');
+                    description.className = 'mix-desc';
+                    description.textContent = (item.artist || '') + ' ' + t('mixOf');
+                    card.append(cover, description);
                     card.onclick = () => playSavedItem(item);
                 } else {
                     card.className = 'mix-card empty-slot';
@@ -2782,13 +2954,16 @@
                 if (item) {
                     const accent = badgeColors[(i + 2) % badgeColors.length];
                     card.className = 'mix-card has-track';
-                    card.innerHTML = `
-                        <div class="mix-cover">
-                            <span style="font-size: 32px;">🎵</span>
-                            <div class="mix-badge" style="border-left-color: ${accent};">${t('dailyMixPrefix')}${i + 1}</div>
-                        </div>
-                        <div class="mix-desc">${item.title} — ${item.artist}</div>
-                    `;
+                    const cover = createArtworkElement(item, 'mix-cover');
+                    const badge = document.createElement('div');
+                    badge.className = 'mix-badge';
+                    badge.style.borderLeftColor = accent;
+                    badge.textContent = t('dailyMixPrefix') + (i + 1);
+                    cover.appendChild(badge);
+                    const description = document.createElement('div');
+                    description.className = 'mix-desc';
+                    description.textContent = (item.title || 'Music') + ' — ' + (item.artist || '');
+                    card.append(cover, description);
                     card.onclick = () => playSavedItem(item);
                 } else {
                     card.className = 'mix-card empty-slot';
