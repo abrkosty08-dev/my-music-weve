@@ -112,7 +112,7 @@ module.exports = async function handler(req, res) {
       return res.end(result.body);
     }
     if (route === "/api/listenbrainz/trending") {
-      const result = await upstream("https://api.listenbrainz.org/1/popularity/top-artists?count=20", {}, 300);
+      const result = await upstream("https://api.listenbrainz.org/1/stats/sitewide/artists?range=week&count=20", {}, 300);
       res.setHeader("Content-Type", result.contentType);
       res.setHeader("Cache-Control", result.cacheControl);
       return res.end(result.body);
