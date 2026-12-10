@@ -3146,12 +3146,20 @@
                     ? window.location.origin
                     : (localStorage.getItem('mw_api_base_url') || '').replace(/\/$/, '');
                 if (apiBase) {
-                    var response = await fetch(apiBase + '/api/deezer/track?id=' + encodeURIComponent(deezerId), {
+                    var searchText = [item.title || '', item.artist || ''].join(' ').trim().slice(0, 150);
+                    var response = await fetch(apiBase + '/api/deezer/search?q=' + encodeURIComponent(searchText), {
                         headers: { accept: 'application/json' }
                     });
                     var payload = await response.json();
                     if (!response.ok) throw new Error(payload.error || 'Could not refresh the track preview.');
-                    var previewUrl = trustedDeezerPreview(payload.track && payload.track.preview);
+                    var matches = Array.isArray(payload.data) ? payload.data : [];
+                    var matchedTrack = matches.find(function (track) {
+                        return String(track.id) === String(deezerId);
+                    }) || matches.find(function (track) {
+                        return normalizeArtworkText(track.title) === normalizeArtworkText(item.title) &&
+                            normalizeArtworkText(track.artist && track.artist.name) === normalizeArtworkText(item.artist);
+                    });
+                    var previewUrl = trustedDeezerPreview(matchedTrack && matchedTrack.preview);
                     if (previewUrl) {
                         sessionUrls[item.id] = previewUrl;
                         return previewUrl;
