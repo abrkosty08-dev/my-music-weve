@@ -963,3 +963,100 @@ body[data-theme="sunset"] .mw-settings-dropdown-option.is-selected {
   border-color: #99506a;
   color: #ff9ab3;
 }
+
+
+/* PLUGIN STORE — Nuclear-inspired catalogue layout, themed by MASTERPIECE */
+.mw-plugin-overlay { padding: 20px; background: rgba(0,0,0,.66); backdrop-filter: blur(7px); }
+.mw-plugin-modal {
+  width: min(1440px, calc(100vw - 40px));
+  height: min(900px, calc(100vh - 40px));
+  max-height: calc(100vh - 40px);
+  border-radius: 15px;
+  border-color: var(--mw-plugin-border, #303038);
+  background: var(--mw-plugin-surface, #111114);
+  box-shadow: 0 18px 70px rgba(0,0,0,.32);
+}
+.mw-plugin-head { padding: 20px 24px 15px; }
+.mw-plugin-tabs { padding: 14px 24px 0; }
+.mw-plugin-tab { padding: 8px 14px; }
+.mw-plugin-tools { gap: 11px; padding: 13px 24px 12px; }
+.mw-plugin-search { height: 40px; border-radius: 9px; background: var(--mw-plugin-input, #19191e); }
+.mw-plugin-categories { gap: 7px; align-items: center; }
+.mw-plugin-category {
+  padding: 7px 12px; border: 1px solid var(--mw-plugin-chip-border, #34343b);
+  border-radius: 18px; background: transparent; color: var(--mw-plugin-text, #e8e8ec); white-space: nowrap;
+}
+.mw-plugin-category.is-active {
+  border-color: var(--mw-plugin-active, #f1f1f2);
+  background: var(--mw-plugin-active, #f1f1f2);
+  color: var(--mw-plugin-active-text, #111114);
+}
+.mw-plugin-list { padding: 2px 24px 24px; }
+.mw-plugin-card {
+  min-height: 78px; gap: 14px; margin: 0 0 9px; padding: 13px 15px;
+  border: 1px solid var(--mw-plugin-card-border, #303038);
+  border-radius: 9px; background: var(--mw-plugin-card, rgba(255,255,255,.015));
+  box-shadow: 2px 2px 0 var(--mw-plugin-card-shadow, rgba(0,0,0,.45));
+}
+.mw-plugin-card:last-child { border-bottom: 1px solid var(--mw-plugin-card-border, #303038); }
+.mw-plugin-icon { display: none; }
+.mw-plugin-copy { align-self: center; }
+.mw-plugin-title { color: var(--mw-plugin-text, #f4f4f5); font-size: 14px; }
+.mw-plugin-version { border-radius: 14px; background: var(--mw-plugin-version-bg, #17171b); color: var(--mw-plugin-muted, #96969f); }
+.mw-plugin-description { color: var(--mw-plugin-text-secondary, #a4a4ad); }
+.mw-plugin-meta { display: inline-block; margin: 5px 7px 0 0; color: var(--mw-plugin-muted, #85858d); }
+.mw-plugin-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+.mw-plugin-tag {
+  display: inline-flex; align-items: center; padding: 3px 8px;
+  border: 1px solid var(--mw-plugin-tag-border, #3a3a43); border-radius: 14px;
+  background: var(--mw-plugin-tag-bg, #1d1d23); color: var(--mw-plugin-tag-text, #c9c9d0);
+  font-size: 10px; font-weight: 650;
+}
+.mw-plugin-actions { margin-left: 12px; }
+.mw-plugin-action.primary {
+  min-width: 98px; padding: 9px 14px; border-color: var(--mw-plugin-button-border, #eee);
+  border-radius: 8px; background: var(--mw-plugin-button-bg, #f1f1f2); color: var(--mw-plugin-button-text, #111114);
+}
+.mw-plugin-empty { min-height: 220px; display: grid; place-items: center; }
+.mw-plugin-status { padding: 10px 20px; }
+
+body.mw-light-theme {
+  --mw-plugin-surface:#f7fbfb; --mw-plugin-border:#d1dadd; --mw-plugin-input:#fff;
+  --mw-plugin-chip-border:#aeb9bd; --mw-plugin-text:#111820; --mw-plugin-active:#080b0d;
+  --mw-plugin-active-text:#fff; --mw-plugin-card-border:#12191d; --mw-plugin-card:rgba(255,255,255,.72);
+  --mw-plugin-card-shadow:rgba(0,0,0,.12); --mw-plugin-muted:#68757b; --mw-plugin-text-secondary:#25343b;
+  --mw-plugin-version-bg:#e7ecee; --mw-plugin-tag-border:#11191d; --mw-plugin-tag-bg:#8ee8eb;
+  --mw-plugin-tag-text:#10191c; --mw-plugin-button-border:#11191d; --mw-plugin-button-bg:#28b79d;
+  --mw-plugin-button-text:#06120f;
+}
+body.mw-light-theme .mw-plugin-overlay { background: rgba(12,22,24,.38); }
+body.mw-light-theme .mw-plugin-heading h2,
+body.mw-light-theme .mw-plugin-close,
+body.mw-light-theme .mw-plugin-title { color: var(--mw-plugin-text); }
+body.mw-light-theme .mw-plugin-heading p { color: var(--mw-plugin-muted); }
+body.mw-light-theme .mw-plugin-close { background: #e5ebed; }
+body.mw-light-theme .mw-plugin-tab,
+body.mw-light-theme .mw-plugin-category,
+body.mw-light-theme .mw-plugin-action { color: var(--mw-plugin-text); }
+body.mw-light-theme .mw-plugin-tab.is-active,
+body.mw-light-theme .mw-plugin-category.is-active { color: var(--mw-plugin-active-text); }
+body.mw-light-theme .mw-plugin-search { color: var(--mw-plugin-text); border-color: var(--mw-plugin-border); }
+body.mw-light-theme .mw-plugin-description { color: var(--mw-plugin-text-secondary); }
+body.mw-light-theme .mw-plugin-action.primary { color: var(--mw-plugin-button-text); }
+body.mw-light-theme .mw-plugin-version { color: var(--mw-plugin-muted); }
+
+body[data-theme="amoled"] { --mw-plugin-surface:#050505; --mw-plugin-card:#080808; --mw-plugin-card-border:#242424; --mw-plugin-active:#f1f1f2; --mw-plugin-active-text:#111; }
+body[data-theme="ocean"] { --mw-plugin-surface:#0a202b; --mw-plugin-card:#102a36; --mw-plugin-card-border:#285466; --mw-plugin-text:#e4f4f7; --mw-plugin-active:#63d8e8; --mw-plugin-active-text:#08202a; --mw-plugin-tag-bg:#123b45; --mw-plugin-tag-border:#24788a; --mw-plugin-tag-text:#b5eff5; }
+body[data-theme="forest"] { --mw-plugin-surface:#14231a; --mw-plugin-card:#1b2d22; --mw-plugin-card-border:#385641; --mw-plugin-text:#e8f2e9; --mw-plugin-active:#69d58c; --mw-plugin-active-text:#102217; --mw-plugin-tag-bg:#1b3a27; --mw-plugin-tag-border:#35784b; --mw-plugin-tag-text:#c1f0ce; }
+body[data-theme="sunset"] { --mw-plugin-surface:#2a1b24; --mw-plugin-card:#39232e; --mw-plugin-card-border:#654052; --mw-plugin-text:#faedf0; --mw-plugin-active:#ff9ab3; --mw-plugin-active-text:#29151d; --mw-plugin-tag-bg:#482737; --mw-plugin-tag-border:#99506a; --mw-plugin-tag-text:#ffd0dc; }
+
+@media (max-width:700px) {
+  .mw-plugin-overlay { padding: 0; }
+  .mw-plugin-modal { width:100vw; height:100dvh; max-height:100dvh; border-radius:0; border-left:0; border-right:0; }
+  .mw-plugin-head { padding:17px 16px 13px; }
+  .mw-plugin-tabs { padding-left:16px; padding-right:16px; }
+  .mw-plugin-tools { padding:12px 16px; }
+  .mw-plugin-list { padding:2px 16px 18px; }
+  .mw-plugin-card { align-items:flex-start; flex-wrap:wrap; }
+  .mw-plugin-actions { margin-left:0; width:100%; justify-content:flex-end; }
+}
