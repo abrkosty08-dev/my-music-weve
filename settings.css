@@ -1,0 +1,302 @@
+/* MASTERPIECE settings workspace */
+#musicwave-settings-shell {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  background: #0b0b0d;
+  color: #f5f5f7;
+  font-family: inherit;
+}
+#musicwave-settings-shell.is-open { display: flex; }
+.mw-settings-sidebar {
+  width: 252px;
+  min-width: 252px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 22px 14px 14px;
+  background: #101013;
+  border-right: 1px solid #29292f;
+  overflow-y: auto;
+}
+.mw-settings-brand {
+  padding: 0 12px 16px;
+  color: #f0f0f2;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+.mw-settings-group-label {
+  padding: 17px 12px 7px;
+  color: #707078;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+}
+.mw-settings-nav { display: flex; flex-direction: column; gap: 3px; }
+.mw-settings-nav button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #b6b6bd;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.mw-settings-nav button:hover { background: #1b1b20; color: #fff; }
+.mw-settings-nav button.is-active {
+  background: rgba(29,185,84,.14);
+  border-color: rgba(29,185,84,.4);
+  color: #55d987;
+}
+.mw-settings-nav .mw-settings-nav-icon {
+  width: 19px;
+  flex: none;
+  color: currentColor;
+  text-align: center;
+  font-size: 15px;
+}
+.mw-settings-sidebar-footer {
+  margin-top: auto;
+  padding: 16px 12px 4px;
+  color: #65656d;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.mw-settings-main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #0d0d10;
+}
+.mw-settings-top {
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 17px 34px;
+  border-bottom: 1px solid #24242a;
+}
+.mw-settings-top h1 { margin: 0; color: #fff; font-size: 25px; font-weight: 750; }
+.mw-settings-close {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #303038;
+  border-radius: 50%;
+  background: #1b1b20;
+  color: #d7d7dc;
+  font-size: 19px;
+  cursor: pointer;
+}
+.mw-settings-close:hover { background: #2a2a31; color: #fff; }
+.mw-settings-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px clamp(22px, 5vw, 72px) 60px;
+}
+.mw-settings-page { width: min(100%, 900px); margin: 0 auto; }
+.mw-settings-section { padding: 0 0 27px; margin: 0 0 28px; border-bottom: 1px solid #29292f; }
+.mw-settings-section:last-child { border-bottom: 0; }
+.mw-settings-section h2 { margin: 0 0 19px; color: #fff; font-size: 20px; font-weight: 720; }
+.mw-settings-section-intro { margin: -10px 0 18px; color: #85858e; font-size: 12px; line-height: 1.6; }
+.mw-settings-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 260px);
+  align-items: center;
+  gap: 22px;
+  padding: 13px 0;
+}
+.mw-settings-row + .mw-settings-row { border-top: 1px solid rgba(255,255,255,.045); }
+.mw-settings-copy { min-width: 0; }
+.mw-settings-label { display: block; color: #e8e8ec; font-size: 13px; font-weight: 650; }
+.mw-settings-description { margin-top: 5px; color: #85858e; font-size: 11px; line-height: 1.55; }
+.mw-settings-control { display: flex; align-items: center; justify-content: flex-start; gap: 10px; min-width: 0; }
+.mw-settings-select, .mw-settings-input {
+  width: 100%;
+  min-height: 39px;
+  padding: 0 12px;
+  border: 1px solid #34343c;
+  border-radius: 8px;
+  outline: none;
+  background: #19191e;
+  color: #f2f2f4;
+  font: inherit;
+  font-size: 12px;
+}
+.mw-settings-select:focus, .mw-settings-input:focus { border-color: #1db954; }
+.mw-settings-switch {
+  width: 43px;
+  height: 24px;
+  flex: none;
+  appearance: none;
+  position: relative;
+  margin: 0;
+  border: 1px solid #55555d;
+  border-radius: 20px;
+  background: #303037;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.mw-settings-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #eeeef0;
+  transition: transform .16s;
+}
+.mw-settings-switch:checked { background: #1db954; border-color: #1db954; }
+.mw-settings-switch:checked::after { transform: translateX(19px); background: #fff; }
+.mw-settings-switch:disabled { opacity: .35; cursor: not-allowed; }
+.mw-settings-range { width: 100%; accent-color: #1db954; cursor: pointer; }
+.mw-settings-range-value { min-width: 38px; color: #c5c5cc; font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
+.mw-settings-button {
+  min-height: 36px;
+  padding: 8px 13px;
+  border: 1px solid #3a3a43;
+  border-radius: 8px;
+  background: #202026;
+  color: #eeeef1;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.mw-settings-button:hover { background: #2a2a32; border-color: #50505b; }
+.mw-settings-button.primary { background: #1db954; border-color: #1db954; color: #07140b; }
+.mw-settings-button.primary:hover { background: #35cd6d; }
+.mw-settings-button.danger { color: #ff8a8a; }
+.mw-settings-note {
+  padding: 12px 14px;
+  border: 1px solid #33333b;
+  border-radius: 9px;
+  background: #151519;
+  color: #9898a1;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.mw-settings-status { margin-top: 12px; color: #69d98d; font-size: 12px; line-height: 1.5; }
+.mw-settings-status.error { color: #ff8888; }
+.mw-settings-shortcut-list { display: flex; flex-direction: column; gap: 0; }
+.mw-settings-shortcut {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px 0;
+  border-bottom: 1px solid #29292f;
+  color: #cfcfd5;
+  font-size: 12px;
+}
+.mw-settings-key {
+  padding: 4px 7px;
+  border: 1px solid #3b3b44;
+  border-radius: 5px;
+  background: #1a1a1f;
+  color: #eeeef1;
+  font: 11px ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.mw-settings-log-list { display: flex; flex-direction: column; gap: 7px; }
+.mw-settings-log-entry {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: #151519;
+  color: #b9b9c1;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.mw-settings-log-time { flex: none; color: #686872; font-variant-numeric: tabular-nums; }
+.mw-settings-empty { padding: 18px 0; color: #777780; font-size: 12px; }
+.mw-settings-open-plugin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 16px;
+  border: 1px solid #303038;
+  border-radius: 10px;
+  background: #151519;
+}
+.mw-settings-open-plugin strong { display: block; margin-bottom: 5px; color: #eee; font-size: 13px; }
+.mw-settings-open-plugin p { color: #898992; font-size: 11px; line-height: 1.5; }
+body.mw-compact-header .top-header { padding-top: 12px; padding-bottom: 4px; }
+body.mw-compact-header .dna-wrapper { height: 170px; }
+body.mw-custom-titlebar .top-header { border-bottom: 1px solid #27272d; }
+body.mw-custom-titlebar .title-block h1 { letter-spacing: -.3px; }
+body.mw-hide-dna .dna-wrapper { display: none; }
+body[data-header-style="minimal"] .top-header { padding-top: 14px; padding-bottom: 4px; }
+body[data-header-style="minimal"] .title-block p { display: none; }
+body[data-header-style="classic"] .top-header { border-bottom: 1px solid #303038; padding-bottom: 18px; }
+body.mw-light-theme { background: #e9edef; color: #17191b; }
+body.mw-light-theme .sidebar { background: #f3f6f7; }
+body.mw-light-theme .main-area { background: #edf2f3; }
+body.mw-light-theme .bottom-player { background: #e3e9eb; border-color: #c8d0d3; }
+body.mw-light-theme .title-block h1,
+body.mw-light-theme .section-title,
+body.mw-light-theme .lib-name { color: #16191b; }
+body.mw-light-theme .section-subtitle,
+body.mw-light-theme .title-block p,
+body.mw-light-theme .lib-sub { color: #687279; }
+body.mw-light-theme .lib-item:hover,
+body.mw-light-theme .mix-card.has-track:hover { background: #dfe7e9; }
+body.mw-light-theme .lib-item.playing { background: #d8e6dd; }
+body.mw-light-theme .search-box,
+body.mw-light-theme .wave-popover,
+body.mw-light-theme .settings-popover { background: #f5f8f9; border-color: #cbd4d8; color: #16191b; }
+body.mw-light-theme .search-input { color: #16191b; }
+body.mw-light-theme .lang-option-btn { color: #202428; }
+body.mw-light-theme .lang-option-btn:hover { background: #e3e9eb; }
+body.mw-light-theme .wave-popover-title { color: #17191b; }
+body.mw-light-theme .player-track-title { color: #17191b; }
+body.mw-light-theme .player-track-artist,
+body.mw-light-theme .player-time { color: #646d72; }
+body.mw-light-theme .mw-settings-main,
+body.mw-light-theme #musicwave-settings-shell { background: #edf2f3; color: #17191b; }
+body.mw-light-theme .mw-settings-sidebar { background: #e5ebed; border-color: #c8d0d3; }
+body.mw-light-theme .mw-settings-top,
+body.mw-light-theme .mw-settings-section { border-color: #cbd4d8; }
+body.mw-light-theme .mw-settings-top h1,
+body.mw-light-theme .mw-settings-section h2 { color: #17191b; }
+body.mw-light-theme .mw-settings-label { color: #202428; }
+body.mw-light-theme .mw-settings-description,
+body.mw-light-theme .mw-settings-section-intro { color: #687279; }
+body.mw-light-theme .mw-settings-select,
+body.mw-light-theme .mw-settings-note,
+body.mw-light-theme .mw-settings-open-plugin,
+body.mw-light-theme .mw-settings-log-entry { background: #f7fafb; color: #202428; border-color: #cbd4d8; }
+@media (max-width: 760px) {
+  #musicwave-settings-shell { flex-direction: column; }
+  .mw-settings-sidebar {
+    width: 100%; min-width: 0; max-height: 190px;
+    padding: 12px 12px 8px; border-right: 0; border-bottom: 1px solid #29292f;
+  }
+  .mw-settings-brand { padding: 0 8px 8px; }
+  .mw-settings-group-label { padding: 8px; }
+  .mw-settings-nav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+  .mw-settings-nav button { width: auto; min-width: max-content; min-height: 34px; padding: 7px 10px; }
+  .mw-settings-sidebar-footer { display: none; }
+  .mw-settings-main { min-height: 0; }
+  .mw-settings-top { min-height: 56px; padding: 12px 18px; }
+  .mw-settings-top h1 { font-size: 21px; }
+  .mw-settings-content { padding: 20px 18px 42px; }
+  .mw-settings-row { grid-template-columns: 1fr; gap: 10px; }
+  .mw-settings-control { justify-content: flex-start; }
+  .mw-settings-control .mw-settings-select { max-width: 100%; }
+}
