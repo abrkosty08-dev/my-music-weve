@@ -17,6 +17,8 @@
   };
 
   function prepareAudioGraph(audio) {
+    // Cross-origin media must be loaded in CORS mode before creating a Web Audio source.
+    audio.crossOrigin = 'anonymous';
     if (state.source) {
       connectEqualizer();
       return;
