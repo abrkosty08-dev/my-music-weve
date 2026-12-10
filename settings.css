@@ -300,3 +300,84 @@ body.mw-light-theme .mw-settings-log-entry { background: #f7fafb; color: #202428
   .mw-settings-control { justify-content: flex-start; }
   .mw-settings-control .mw-settings-select { max-width: 100%; }
 }
+
+
+/* LIGHT THEME SIDEBAR CONTRAST FIX */
+body.mw-light-theme .mw-settings-brand {
+  color: #172126;
+}
+body.mw-light-theme .mw-settings-group-label {
+  color: #4b5960;
+}
+body.mw-light-theme .mw-settings-nav button {
+  color: #27343a;
+}
+body.mw-light-theme .mw-settings-nav button .mw-settings-nav-icon {
+  color: #526169;
+}
+body.mw-light-theme .mw-settings-nav button:hover {
+  background: #d9e2e5;
+  color: #12191d;
+}
+body.mw-light-theme .mw-settings-nav button:hover .mw-settings-nav-icon {
+  color: #27383f;
+}
+body.mw-light-theme .mw-settings-nav button.is-active {
+  background: #ccebdd;
+  border-color: #69c99a;
+  color: #075f39;
+}
+body.mw-light-theme .mw-settings-nav button.is-active .mw-settings-nav-icon {
+  color: #087c49;
+}
+body.mw-light-theme .mw-settings-sidebar-footer {
+  color: #526067;
+}
+body.mw-light-theme .mw-settings-close {
+  background: #f7fafb;
+  border-color: #c5d0d5;
+  color: #26343a;
+}
+body.mw-light-theme .mw-settings-close:hover {
+  background: #e0e8eb;
+  color: #11191d;
+}
+body.mw-light-theme .mw-settings-shortcut,
+body.mw-light-theme .mw-settings-log-time,
+body.mw-light-theme .mw-settings-empty {
+  color: #526067;
+}
+body.mw-light-theme .mw-settings-key {
+  background: #e3eaed;
+  border-color: #bdc9ce;
+  color: #1d292e;
+}
+body.mw-light-theme .mw-settings-button {
+  background: #e3eaed;
+  border-color: #bdc9ce;
+  color: #1d292e;
+}
+body.mw-light-theme .mw-settings-button:hover {
+  background: #d7e1e4;
+  border-color: #aebdc3;
+}
+body.mw-light-theme .mw-settings-button.primary {
+  background: #1b9b58;
+  border-color: #16884c;
+  color: #fff;
+}
+body.mw-light-theme .mw-settings-button.danger {
+  color: #b42323;
+}
+body.mw-light-theme .mw-settings-open-plugin strong {
+  color: #202a2f;
+}
+body.mw-light-theme .mw-settings-open-plugin p {
+  color: #56636a;
+}
+body.mw-light-theme .mw-settings-nav button:focus-visible,
+body.mw-light-theme .mw-settings-close:focus-visible,
+body.mw-light-theme .mw-settings-button:focus-visible {
+  outline: 2px solid #16884c;
+  outline-offset: 2px;
+}
