@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "plugins": [
+    {
+      "id": "equalizer",
+      "name": "Эквалайзер",
+      "description": "Настраивай низкие, средние и высокие частоты прямо во время прослушивания.",
+      "author": "MASTERPIECE",
+      "version": "1.0.0",
+      "category": "player",
+      "entry": "./plugins/equalizer.js",
+      "permissions": ["audio"]
+    }
+  ]
+}
