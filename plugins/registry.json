@@ -3,13 +3,23 @@
   "plugins": [
     {
       "id": "equalizer",
-      "name": "Эквалайзер",
-      "description": "Настраивай низкие, средние и высокие частоты прямо во время прослушивания.",
+      "name": {
+        "ru": "Эквалайзер",
+        "en": "Equalizer",
+        "it": "Equalizzatore"
+      },
+      "description": {
+        "ru": "Настраивай низкие, средние и высокие частоты прямо во время прослушивания.",
+        "en": "Adjust bass, midrange and treble while listening to music.",
+        "it": "Regola bassi, medi e alti mentre ascolti la musica."
+      },
       "author": "MASTERPIECE",
       "version": "1.0.0",
       "category": "player",
       "entry": "./plugins/equalizer.js",
-      "permissions": ["audio"]
+      "permissions": [
+        "audio"
+      ]
     }
   ]
 }
