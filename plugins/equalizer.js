@@ -9,7 +9,10 @@
   };
 
   function prepareAudioGraph(audio) {
-    if (state.source) return;
+    if (state.source) {
+      connectEqualizer();
+      return;
+    }
 
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) {
