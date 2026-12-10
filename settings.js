@@ -248,10 +248,9 @@
     var menu = create('div', 'mw-settings-dropdown-menu');
     menu.setAttribute('role', 'listbox');
     menu.hidden = true;
-    if (menuTitle) {
-      var heading = create('div', 'mw-settings-dropdown-heading', menuTitle.toLocaleUpperCase());
-      menu.append(heading);
-    }
+    var heading = menuTitle
+      ? create('div', 'mw-settings-dropdown-heading', menuTitle.toLocaleUpperCase())
+      : null;
 
     function closeMenu(returnFocus) {
       wrapper.classList.remove('is-open');
@@ -270,6 +269,7 @@
 
     function renderOptions() {
       menu.replaceChildren();
+      if (heading) menu.append(heading);
       options.forEach(function (item) {
         var option = create('button', 'mw-settings-dropdown-option');
         option.type = 'button';
