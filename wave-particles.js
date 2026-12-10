@@ -21,6 +21,8 @@
   var enabled = false;
   var lastFrame = 0;
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pointer = { x: -10000, y: -10000, active: false };
+  var pointerRadius = 118;
   var wave = readWaveConfig();
 
   function readWaveConfig() {
@@ -70,7 +72,11 @@
           phase: Math.random() * Math.PI * 2,
           amplitude: 3 + Math.random() * 13,
           frequency: 0.003 + Math.random() * 0.006,
-          trail: 3 + Math.random() * 9
+          trail: 3 + Math.random() * 9,
+          offsetX: 0,
+          offsetY: 0,
+          velocityX: 0,
+          velocityY: 0
         };
       });
     } else {
@@ -79,6 +85,19 @@
         p.y = Math.min(height, p.y);
       });
     }
+  }
+
+  function updatePointer(event) {
+    var rect = canvas.getBoundingClientRect();
+    pointer.x = event.clientX - rect.left;
+    pointer.y = event.clientY - rect.top;
+    pointer.active = pointer.x >= 0 && pointer.x <= width && pointer.y >= 0 && pointer.y <= height;
+  }
+
+  function clearPointer() {
+    pointer.active = false;
+    pointer.x = -10000;
+    pointer.y = -10000;
   }
 
   function draw(timestamp) {
@@ -100,24 +119,57 @@
       p.x += p.speed * wave.speed * delta;
       p.phase += 0.012 * wave.speed * delta;
 
-      var driftY = Math.sin(p.x * p.frequency + p.phase) * p.amplitude;
-      var y = p.y + driftY;
       if (p.x > width + 18) {
         p.x = -12 - Math.random() * 35;
         p.y = Math.random() * height;
         p.phase = Math.random() * Math.PI * 2;
+        p.offsetX = 0;
+        p.offsetY = 0;
+        p.velocityX = 0;
+        p.velocityY = 0;
       }
+
+      var driftY = Math.sin(p.x * p.frequency + p.phase) * p.amplitude;
+      var baseY = p.y + driftY;
+      var renderX = p.x + p.offsetX;
+      var renderY = baseY + p.offsetY;
+
+      // Push nearby particles away from the mouse, just like the DNA wave interaction.
+      if (pointer.active && !reducedMotion) {
+        var dx = renderX - pointer.x;
+        var dy = renderY - pointer.y;
+        var distanceSq = dx * dx + dy * dy;
+        var radiusSq = pointerRadius * pointerRadius;
+        if (distanceSq < radiusSq) {
+          var distance = Math.sqrt(distanceSq) || 0.001;
+          var pressure = 1 - distance / pointerRadius;
+          var push = pressure * 1.15 * delta;
+          p.velocityX += (dx / distance) * push;
+          p.velocityY += (dy / distance) * push;
+        }
+      }
+
+      // A soft spring returns particles to their normal left-to-right stream.
+      p.velocityX = (p.velocityX - p.offsetX * 0.035 * delta) * Math.pow(0.86, delta);
+      p.velocityY = (p.velocityY - p.offsetY * 0.035 * delta) * Math.pow(0.86, delta);
+      p.offsetX += p.velocityX * delta;
+      p.offsetY += p.velocityY * delta;
+      p.offsetX = Math.max(-pointerRadius, Math.min(pointerRadius, p.offsetX));
+      p.offsetY = Math.max(-pointerRadius, Math.min(pointerRadius, p.offsetY));
+
+      renderX = p.x + p.offsetX;
+      renderY = baseY + p.offsetY;
 
       var alpha = p.alpha * (0.72 + (Math.sin(p.phase) + 1) * 0.14);
       ctx.beginPath();
-      ctx.moveTo(p.x - p.trail * (0.6 + motion * 0.08), y);
-      ctx.lineTo(p.x, y - 0.2);
+      ctx.moveTo(renderX - p.trail * (0.6 + motion * 0.08), renderY);
+      ctx.lineTo(renderX, renderY - 0.2);
       ctx.strokeStyle = 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + (alpha * 0.28) + ')';
       ctx.lineWidth = Math.max(0.5, p.size * 0.65);
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(p.x, y, p.size, 0, Math.PI * 2);
+      ctx.arc(renderX, renderY, p.size, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + alpha + ')';
       ctx.fill();
     }
@@ -153,12 +205,16 @@
     new ResizeObserver(resize).observe(mainArea);
   }
   window.addEventListener('resize', resize, { passive: true });
-  mainArea.addEventListener('scroll', function () {
-    // The sticky overlay remains pinned to the visible My Wave area while its content scrolls.
-  }, { passive: true });
+  mainArea.addEventListener('pointermove', updatePointer, { passive: true });
+  mainArea.addEventListener('pointerleave', clearPointer, { passive: true });
+  mainArea.addEventListener('pointercancel', clearPointer, { passive: true });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) stop();
-    else start();
+    if (document.hidden) {
+      clearPointer();
+      stop();
+    } else {
+      start();
+    }
   });
 
   resize();
