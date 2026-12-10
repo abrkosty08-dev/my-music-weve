@@ -57,7 +57,7 @@ export default {
     if (request.method !== "GET") return json({ error: "Method not allowed" }, 405, origin);
     if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
     try {
-      if (url.pathname === "/health") return json({ ok: true, service: "MASTERPIECE API", version: 1 }, 200, origin);
+      if (url.pathname === "/" || url.pathname === "/health") return json({ ok: true, service: "MASTERPIECE API", version: 1 }, 200, origin);
       if (url.pathname === "/api/adapters") return json({ adapters: [
         { id: "musicbrainz", status: "ready", features: ["artist-search", "release-search", "recording-search"] },
         { id: "deezer", status: "ready", features: ["track-search", "charts", "30-second-previews"] },
