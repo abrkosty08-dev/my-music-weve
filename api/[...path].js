@@ -143,7 +143,7 @@ module.exports = async function handler(req, res) {
     }
     if (route === "/api/deezer/artist") {
       const id = param(url, "id", 20);
-      if (!/^\\d+$/.test(id)) return sendJson(res, 400, { error: "A valid Deezer artist id is required." });
+      if (!/^\d+$/.test(id)) return sendJson(res, 400, { error: "A valid Deezer artist id is required." });
       const requests = await Promise.allSettled([
         upstream("https://api.deezer.com/artist/" + id, {}, 120),
         upstream("https://api.deezer.com/artist/" + id + "/top?limit=10", {}, 90),
@@ -162,6 +162,26 @@ module.exports = async function handler(req, res) {
         artist,
         tracks: tracksData && Array.isArray(tracksData.data) ? tracksData.data : [],
         albums: albumsData && Array.isArray(albumsData.data) ? albumsData.data : []
+      });
+    }
+    if (route === "/api/deezer/album") {
+      const id = param(url, "id", 20);
+      if (!/^\d+$/.test(id)) return sendJson(res, 400, { error: "A valid Deezer album id is required." });
+      const requests = await Promise.allSettled([
+        upstream("https://api.deezer.com/album/" + id, {}, 120),
+        upstream("https://api.deezer.com/album/" + id + "/tracks?limit=30", {}, 90)
+      ]);
+      const parse = (result) => {
+        if (result.status !== "fulfilled") return null;
+        try { return JSON.parse(result.value.body); } catch { return null; }
+      };
+      const album = parse(requests[0]);
+      const tracksData = parse(requests[1]);
+      if (!album) return sendJson(res, 502, { error: "Album information is temporarily unavailable." });
+      res.setHeader("Cache-Control", "public, max-age=60, s-maxage=120, stale-while-revalidate=300");
+      return sendJson(res, 200, {
+        album,
+        tracks: tracksData && Array.isArray(tracksData.data) ? tracksData.data : []
       });
     }
     if (route === "/api/deezer/charts") {
