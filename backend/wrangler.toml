@@ -1,6 +1,7 @@
 name = "masterpiece-api"
 main = "worker.js"
 compatibility_date = "2026-12-01"
+workers_dev = true
 
 [vars]
 # The Worker has a built-in allow-list for the production GitHub Pages origin.
