@@ -1064,6 +1064,8 @@
             height: 100%;
             width: 0%;
             background-color: #ffffff;
+            transition: width 0.08s linear;
+            will-change: width;
         }
 
         .player-inner {
@@ -1690,7 +1692,7 @@
 
     <!-- НИЖНЯЯ ПАНЕЛЬ ПЛЕЕРА -->
     <footer class="bottom-player">
-        <div class="player-seek-wrap" id="seek-bar" title="Перемотка">
+        <div class="player-seek-wrap" id="seek-bar" title="Перемотка" role="slider" tabindex="0" aria-label="Перемотка" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
             <div class="player-seek-fill" id="seek-fill"></div>
         </div>
 
@@ -3174,6 +3176,12 @@
             currentPlayingId = item.id;
             updateBottomTrackSlot(item);
             setPlayState(false);
+            // Reset the seek bar immediately when switching tracks.
+            seekFill.style.width = '0%';
+            playerTime.textContent = '0:00 / 0:00';
+            seekBar.setAttribute('aria-valuemax', '0');
+            seekBar.setAttribute('aria-valuenow', '0');
+            lastRenderedPct = -1;
 
             const historyEnabled = !window.MusicWaveSettingsState || window.MusicWaveSettingsState.historyEnabled !== false;
             if (historyEnabled) {
@@ -3329,24 +3337,57 @@ focusBtn.addEventListener('click', () => {
         }
 
         let lastRenderedPct = -1;
-        audio.addEventListener('timeupdate', () => {
-            if (audio.duration) {
-                const pct = Math.round((audio.currentTime / audio.duration) * 1000) / 10;
-                if (pct !== lastRenderedPct) {
-                    lastRenderedPct = pct;
-                    seekFill.style.width = `${pct}%`;
-                    playerTime.textContent = `${formatTime(audio.currentTime)} / ${formatTime(audio.duration)}`;
-                }
-            }
+
+        function updateSeekProgress() {
+            const duration = Number(audio.duration);
+            const currentTime = Number(audio.currentTime) || 0;
+            const hasDuration = Number.isFinite(duration) && duration > 0;
+            const pct = hasDuration
+                ? Math.max(0, Math.min(100, (currentTime / duration) * 100))
+                : 0;
+            const roundedPct = Math.round(pct * 10) / 10;
+
+            // Update both the visual bar and the time label from the active audio source.
+            seekFill.style.width = roundedPct + '%';
+            playerTime.textContent = formatTime(currentTime) + ' / ' + (hasDuration ? formatTime(duration) : '0:00');
+            seekBar.setAttribute('aria-valuemax', hasDuration ? String(Math.floor(duration)) : '0');
+            seekBar.setAttribute('aria-valuenow', String(Math.floor(currentTime)));
+
+            lastRenderedPct = roundedPct;
+        }
+
+        // Metadata events set the correct total length as soon as a new song loads.
+        ['loadstart', 'loadedmetadata', 'durationchange', 'loadeddata', 'play',
+         'timeupdate', 'seeking', 'seeked', 'pause', 'ended', 'emptied'].forEach(function (eventName) {
+            audio.addEventListener(eventName, updateSeekProgress);
         });
 
         seekBar.addEventListener('click', (e) => {
-            if (!audio.duration) return;
+            const duration = Number(audio.duration);
+            if (!Number.isFinite(duration) || duration <= 0) return;
             const rect = seekBar.getBoundingClientRect();
+            if (!rect.width) return;
             const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-            audio.currentTime = ratio * audio.duration;
-            seekFill.style.width = `${ratio * 100}%`;
+            audio.currentTime = ratio * duration;
+            updateSeekProgress();
         });
+
+        seekBar.addEventListener('keydown', function (event) {
+            const duration = Number(audio.duration);
+            if (!Number.isFinite(duration) || duration <= 0) return;
+            let nextTime = audio.currentTime;
+            if (event.key === 'ArrowLeft') nextTime -= 5;
+            else if (event.key === 'ArrowRight') nextTime += 5;
+            else if (event.key === 'Home') nextTime = 0;
+            else if (event.key === 'End') nextTime = duration;
+            else return;
+            event.preventDefault();
+            audio.currentTime = Math.max(0, Math.min(duration, nextTime));
+            updateSeekProgress();
+        });
+
+        // Draw the initial empty state and keep the bar correct when metadata is restored.
+        updateSeekProgress();
 
         syncWaveUI();
         setLanguage(currentLang);
