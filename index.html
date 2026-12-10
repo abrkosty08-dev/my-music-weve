@@ -2665,7 +2665,7 @@ focusBtn.addEventListener('click', () => {
             ru: {
                 title:'Плагины', subtitle:'Расширяй возможности своей музыкальной волны', store:'Магазин', installedTab:'Установленные', search:'Поиск плагинов...', close:'Закрыть', button:'Плагины', buttonTitle:'Открыть магазин плагинов',
                 category_all:'Все', category_streaming:'Трансляция', category_metadata:'Метаданные', category_lyrics:'Тексты', category_scrobbling:'История', category_dashboard:'Панель', category_discovery:'Рекомендации', category_playlists:'Плейлисты', category_player:'Плеер', category_ui:'Интерфейс', category_other:'Другое',
-                unknownAuthor:'Автор неизвестен', by:'от', noDescription:'Без описания.', alreadyInstalled:'Установлен', install:'Установить', enable:'Включить плагин', disable:'Отключить плагин', open:'Открыть', remove:'Удалить',
+                unknownAuthor:'Автор неизвестен', by:'от', noDescription:'Без описания.', catalogOnly:'Адаптируется', alreadyInstalled:'Установлен', install:'Установить', enable:'Включить плагин', disable:'Отключить плагин', open:'Открыть', remove:'Удалить',
                 noInstalled:'У тебя пока нет установленных плагинов.', noCategory:'В этой категории пока нет плагинов.',
                 installedSuccess:'Плагин установлен и включён.', enabledSuccess:'Плагин включён.', disabledSuccess:'Плагин отключён.', removedSuccess:'Плагин удалён из списка установленных.',
                 installError:'Не удалось установить плагин.', enableError:'Не удалось включить плагин.', pluginError:'Ошибка плагина.',
@@ -2676,7 +2676,7 @@ focusBtn.addEventListener('click', () => {
             en: {
                 title:'Plugins', subtitle:'Extend the possibilities of your music wave', store:'Store', installedTab:'Installed', search:'Search plugins...', close:'Close', button:'Plugins', buttonTitle:'Open plugin store',
                 category_all:'All', category_streaming:'Streaming', category_metadata:'Metadata', category_lyrics:'Lyrics', category_scrobbling:'History', category_dashboard:'Dashboard', category_discovery:'Recommendations', category_playlists:'Playlists', category_player:'Player', category_ui:'Interface', category_other:'Other',
-                unknownAuthor:'Unknown author', by:'by', noDescription:'No description.', alreadyInstalled:'Installed', install:'Install', enable:'Enable plugin', disable:'Disable plugin', open:'Open', remove:'Remove',
+                unknownAuthor:'Unknown author', by:'by', noDescription:'No description.', catalogOnly:'Being adapted', alreadyInstalled:'Installed', install:'Install', enable:'Enable plugin', disable:'Disable plugin', open:'Open', remove:'Remove',
                 noInstalled:"You don't have any installed plugins yet.", noCategory:'There are no plugins in this category yet.',
                 installedSuccess:'Plugin installed and enabled.', enabledSuccess:'Plugin enabled.', disabledSuccess:'Plugin disabled.', removedSuccess:'Plugin removed from installed plugins.',
                 installError:'Could not install the plugin.', enableError:'Could not enable the plugin.', pluginError:'Plugin error.',
@@ -2687,7 +2687,7 @@ focusBtn.addEventListener('click', () => {
             it: {
                 title:'Plugin', subtitle:'Espandi le possibilità della tua onda musicale', store:'Negozio', installedTab:'Installati', search:'Cerca plugin...', close:'Chiudi', button:'Plugin', buttonTitle:'Apri il negozio dei plugin',
                 category_all:'Tutti', category_streaming:'Streaming', category_metadata:'Metadati', category_lyrics:'Testi', category_scrobbling:'Cronologia', category_dashboard:'Dashboard', category_discovery:'Consigli', category_playlists:'Playlist', category_player:'Lettore', category_ui:'Interfaccia', category_other:'Altro',
-                unknownAuthor:'Autore sconosciuto', by:'di', noDescription:'Nessuna descrizione.', alreadyInstalled:'Installato', install:'Installa', enable:'Attiva plugin', disable:'Disattiva plugin', open:'Apri', remove:'Rimuovi',
+                unknownAuthor:'Autore sconosciuto', by:'di', noDescription:'Nessuna descrizione.', catalogOnly:'In adattamento', alreadyInstalled:'Installato', install:'Installa', enable:'Attiva plugin', disable:'Disattiva plugin', open:'Apri', remove:'Rimuovi',
                 noInstalled:'Non hai ancora plugin installati.', noCategory:'Non ci sono ancora plugin in questa categoria.',
                 installedSuccess:'Plugin installato e attivato.', enabledSuccess:'Plugin attivato.', disabledSuccess:'Plugin disattivato.', removedSuccess:'Plugin rimosso dai plugin installati.',
                 installError:'Impossibile installare il plugin.', enableError:'Impossibile attivare il plugin.', pluginError:'Errore del plugin.',
@@ -2953,6 +2953,14 @@ focusBtn.addEventListener('click', () => {
                     installedText.className = 'mw-plugin-version';
                     installedText.textContent = pt('alreadyInstalled');
                     controls.append(installedText);
+                } else if (plugin.catalogOnly || !plugin.entry) {
+                    var unavailable = makeButton(pt('catalogOnly'), '', function () {
+                        if (plugin.sourceRepo) window.open(plugin.sourceRepo, '_blank', 'noopener,noreferrer');
+                    });
+                    unavailable.disabled = true;
+                    unavailable.title = plugin.sourceRepo || '';
+                    unavailable.classList.add('is-unavailable');
+                    controls.append(unavailable);
                 } else {
                     controls.append(makeButton(pt('install'), 'primary', async function () {
                         installed.push(plugin.id);
@@ -2963,6 +2971,10 @@ focusBtn.addEventListener('click', () => {
                             await activatePlugin(plugin);
                             setStatusByKey('installedSuccess', false);
                         } catch (error) {
+                            installed = installed.filter(function (id) { return id !== plugin.id; });
+                            enabled[plugin.id] = false;
+                            saveStore();
+                            renderPluginList();
                             setStatus(error.message || pt('installError'), true);
                         }
                     }));
