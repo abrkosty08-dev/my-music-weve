@@ -1087,3 +1087,31 @@ body[data-theme="sunset"] { --mw-plugin-surface:#2a1b24; --mw-plugin-card:#39232
 @media (prefers-reduced-motion: reduce) {
   .main-area > .mw-wave-particles-canvas { opacity: .35; }
 }
+
+
+/* WAVE SETTINGS POPOVER — keep it above page content and particle canvas */
+.main-area > .top-header {
+  position: relative;
+  z-index: 50 !important;
+}
+.main-area > .content {
+  position: relative;
+  z-index: 1;
+}
+.top-controls {
+  position: relative;
+  z-index: 60;
+}
+.wave-popover,
+.wave-popover.visible {
+  position: absolute;
+  z-index: 100 !important;
+  pointer-events: auto;
+  opacity: 1;
+  background-color: #18181c;
+  isolation: isolate;
+}
+body.mw-light-theme .wave-popover,
+body[data-theme="light"] .wave-popover {
+  background-color: #f5f8f9;
+}
