@@ -1045,6 +1045,284 @@
         input[type="file"] {
             display: none;
         }
+    
+        /* ==========================================
+           MUSICWAVE PLUGIN MANAGER
+           ========================================== */
+        #plugins-manager-btn {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 11px;
+            border: 1px solid #292930;
+            border-radius: 18px;
+            background: #17171b;
+            color: #d7d7dc;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background .15s, border-color .15s, color .15s;
+        }
+        #plugins-manager-btn:hover {
+            color: #fff;
+            border-color: #484852;
+            background: #222228;
+        }
+        #plugins-manager-btn svg { width: 15px; height: 15px; flex: none; }
+
+        .mw-plugin-overlay, .mw-plugin-dialog-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(0,0,0,.76);
+            backdrop-filter: blur(9px);
+        }
+        .mw-plugin-overlay.is-open, .mw-plugin-dialog-overlay.is-open { display: flex; }
+        .mw-plugin-modal {
+            width: min(820px, 100%);
+            max-height: min(760px, 92vh);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #303038;
+            border-radius: 16px;
+            background: #111114;
+            box-shadow: 0 24px 90px rgba(0,0,0,.6);
+        }
+        .mw-plugin-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 22px 24px 16px;
+            border-bottom: 1px solid #26262d;
+        }
+        .mw-plugin-heading { min-width: 0; }
+        .mw-plugin-heading h2 {
+            margin: 0 0 5px;
+            color: #fff;
+            font-size: 21px;
+            font-weight: 750;
+        }
+        .mw-plugin-heading p {
+            color: #85858d;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .mw-plugin-close {
+            width: 32px;
+            height: 32px;
+            flex: none;
+            border: 0;
+            border-radius: 50%;
+            background: #222228;
+            color: #c4c4ca;
+            font-size: 19px;
+            cursor: pointer;
+        }
+        .mw-plugin-close:hover { background: #303038; color: white; }
+        .mw-plugin-tabs {
+            display: flex;
+            gap: 7px;
+            padding: 14px 24px 0;
+        }
+        .mw-plugin-tab, .mw-plugin-category {
+            border: 1px solid transparent;
+            border-radius: 18px;
+            padding: 7px 13px;
+            background: #1b1b20;
+            color: #a7a7af;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .mw-plugin-tab.is-active, .mw-plugin-category.is-active {
+            background: #f2f2f3;
+            color: #111;
+        }
+        .mw-plugin-tools {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 14px 24px 12px;
+        }
+        .mw-plugin-search {
+            width: 100%;
+            height: 38px;
+            border: 1px solid #303038;
+            border-radius: 9px;
+            outline: none;
+            background: #19191e;
+            color: white;
+            padding: 0 12px;
+            font-size: 13px;
+        }
+        .mw-plugin-search:focus { border-color: #666672; }
+        .mw-plugin-categories {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .mw-plugin-category { padding: 6px 10px; font-size: 11px; }
+        .mw-plugin-list {
+            min-height: 180px;
+            overflow-y: auto;
+            padding: 4px 24px 24px;
+        }
+        .mw-plugin-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 15px 0;
+            border-bottom: 1px solid #25252b;
+        }
+        .mw-plugin-card:last-child { border-bottom: 0; }
+        .mw-plugin-icon {
+            width: 48px;
+            height: 48px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            border: 1px solid #303038;
+            border-radius: 12px;
+            background: #1d1d23;
+            color: #d6d6dc;
+            font-size: 21px;
+        }
+        .mw-plugin-copy { flex: 1; min-width: 0; }
+        .mw-plugin-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 4px;
+        }
+        .mw-plugin-title { color: #fff; font-size: 14px; font-weight: 700; }
+        .mw-plugin-version {
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: #222229;
+            color: #92929b;
+            font-size: 10px;
+        }
+        .mw-plugin-description {
+            color: #96969f;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .mw-plugin-meta {
+            margin-top: 5px;
+            color: #686871;
+            font-size: 10px;
+        }
+        .mw-plugin-actions {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex: none;
+        }
+        .mw-plugin-action {
+            border: 1px solid #363640;
+            border-radius: 8px;
+            padding: 8px 12px;
+            background: #232329;
+            color: #f1f1f3;
+            font-size: 11px;
+            font-weight: 650;
+            cursor: pointer;
+        }
+        .mw-plugin-action:hover { background: #303039; }
+        .mw-plugin-action.primary {
+            border-color: #eee;
+            background: #f1f1f2;
+            color: #101012;
+        }
+        .mw-plugin-action.primary:hover { background: #dcdce0; }
+        .mw-plugin-action.danger { color: #ff8585; }
+        .mw-plugin-toggle {
+            width: 38px;
+            height: 22px;
+            appearance: none;
+            position: relative;
+            border: 0;
+            border-radius: 20px;
+            background: #45454d;
+            cursor: pointer;
+        }
+        .mw-plugin-toggle::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: white;
+            transition: transform .16s;
+        }
+        .mw-plugin-toggle:checked { background: #1db954; }
+        .mw-plugin-toggle:checked::after { transform: translateX(16px); }
+        .mw-plugin-empty, .mw-plugin-status {
+            padding: 34px 16px;
+            color: #85858d;
+            text-align: center;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .mw-plugin-status.error { color: #ff8585; }
+        .mw-plugin-dialog {
+            width: min(480px, 100%);
+            max-height: min(680px, 90vh);
+            overflow: auto;
+            border: 1px solid #34343d;
+            border-radius: 15px;
+            background: #151519;
+            box-shadow: 0 24px 90px rgba(0,0,0,.65);
+        }
+        .mw-plugin-dialog-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px 20px;
+            border-bottom: 1px solid #2b2b32;
+        }
+        .mw-plugin-dialog-head h3 { margin: 0 0 4px; color: #fff; font-size: 16px; }
+        .mw-plugin-dialog-head p { color: #888891; font-size: 11px; }
+        .mw-plugin-dialog-body { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
+        .plugin-dialog-message { color: #ff9999; font-size: 13px; line-height: 1.5; }
+        .plugin-eq-row { display: flex; flex-direction: column; gap: 9px; }
+        .plugin-eq-top { display: flex; justify-content: space-between; gap: 12px; }
+        .plugin-eq-name { color: #e8e8ec; font-size: 12px; }
+        .plugin-eq-value { color: #1db954; font-size: 11px; font-variant-numeric: tabular-nums; }
+        .plugin-eq-slider { width: 100%; accent-color: #1db954; }
+        .plugin-eq-reset {
+            align-self: flex-start;
+            border: 1px solid #383841;
+            border-radius: 8px;
+            background: #24242a;
+            color: #dddde2;
+            padding: 8px 12px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        @media (max-width: 680px) {
+            .mw-plugin-overlay, .mw-plugin-dialog-overlay { padding: 10px; }
+            .mw-plugin-head { padding: 18px 16px 14px; }
+            .mw-plugin-tabs { padding-left: 16px; }
+            .mw-plugin-tools { padding: 12px 16px; }
+            .mw-plugin-list { padding: 4px 16px 18px; }
+            .mw-plugin-card { align-items: flex-start; flex-wrap: wrap; }
+            .mw-plugin-actions { margin-left: 62px; }
+            #plugins-manager-btn { padding: 8px; }
+            #plugins-manager-btn .mw-plugin-button-label { display: none; }
+        }
+
     </style>
 </head>
 <body>
@@ -2385,5 +2663,498 @@
         initDNA();
         animateDNA();
     </script>
+
+    <script>
+    /* MUSICWAVE_PLUGIN_MANAGER_V1 */
+    (function () {
+        'use strict';
+
+        var categories = [
+            { id: 'all', label: 'Все' },
+            { id: 'streaming', label: 'Источники' },
+            { id: 'metadata', label: 'Метаданные' },
+            { id: 'lyrics', label: 'Тексты' },
+            { id: 'scrobbling', label: 'История' },
+            { id: 'player', label: 'Плеер' },
+            { id: 'ui', label: 'Интерфейс' },
+            { id: 'other', label: 'Другое' }
+        ];
+
+        var registry = [];
+        var installed = readStore('mw_plugins_installed', []);
+        var enabled = readStore('mw_plugins_enabled', {});
+        var definitions = {};
+        var activations = {};
+        var scriptLoads = {};
+        var actions = {};
+        var eventListeners = {};
+        var activeTab = 'store';
+        var activeCategory = 'all';
+        var searchQuery = '';
+        var managerOverlay;
+        var listNode;
+        var statusNode;
+        var api = {};
+
+        function readStore(key, fallback) {
+            try {
+                var value = JSON.parse(localStorage.getItem(key) || 'null');
+                return value === null ? fallback : value;
+            } catch (error) {
+                return fallback;
+            }
+        }
+
+        function saveStore() {
+            localStorage.setItem('mw_plugins_installed', JSON.stringify(installed));
+            localStorage.setItem('mw_plugins_enabled', JSON.stringify(enabled));
+        }
+
+        function getAudio() {
+            return document.getElementById('audio-player');
+        }
+
+        function getCurrentTrack() {
+            var title = document.getElementById('player-title');
+            var artist = document.getElementById('player-artist');
+            if (!title || !title.textContent.trim()) return null;
+            return {
+                title: title.textContent.trim(),
+                artist: artist ? artist.textContent.trim() : '',
+                src: getAudio() ? getAudio().currentSrc || getAudio().src : ''
+            };
+        }
+
+        function emit(eventName, detail) {
+            (eventListeners[eventName] || []).slice().forEach(function (callback) {
+                try { callback(detail); } catch (error) { console.error('[MusicWave plugin]', error); }
+            });
+        }
+
+        function createDialog(options) {
+            var overlay = document.createElement('div');
+            overlay.className = 'mw-plugin-dialog-overlay is-open';
+            var dialog = document.createElement('section');
+            dialog.className = 'mw-plugin-dialog';
+            var head = document.createElement('div');
+            head.className = 'mw-plugin-dialog-head';
+            var heading = document.createElement('div');
+            var title = document.createElement('h3');
+            title.textContent = options.title || 'Плагин';
+            var subtitle = document.createElement('p');
+            subtitle.textContent = options.subtitle || '';
+            heading.append(title, subtitle);
+            var close = document.createElement('button');
+            close.className = 'mw-plugin-close';
+            close.type = 'button';
+            close.textContent = '×';
+            head.append(heading, close);
+            var body = document.createElement('div');
+            body.className = 'mw-plugin-dialog-body';
+            dialog.append(head, body);
+            overlay.append(dialog);
+            document.body.append(overlay);
+
+            function closeDialog() {
+                overlay.remove();
+                document.removeEventListener('keydown', onKey);
+            }
+            function onKey(event) {
+                if (event.key === 'Escape') closeDialog();
+            }
+            close.addEventListener('click', closeDialog);
+            overlay.addEventListener('click', function (event) {
+                if (event.target === overlay) closeDialog();
+            });
+            document.addEventListener('keydown', onKey);
+            return { body: body, close: closeDialog };
+        }
+
+        function createPluginAPI(plugin) {
+            if (!actions[plugin.id]) actions[plugin.id] = {};
+            return {
+                getCurrentTrack: getCurrentTrack,
+                getAudioElement: getAudio,
+                openDialog: createDialog,
+                registerAction: function (actionId, callback) {
+                    if (typeof actionId !== 'string' || typeof callback !== 'function') {
+                        throw new Error('registerAction ожидает идентификатор и функцию.');
+                    }
+                    actions[plugin.id][actionId] = callback;
+                    return function () {
+                        delete actions[plugin.id][actionId];
+                        renderPluginList();
+                    };
+                },
+                on: function (eventName, callback) {
+                    if (typeof callback !== 'function') return function () {};
+                    if (!eventListeners[eventName]) eventListeners[eventName] = [];
+                    eventListeners[eventName].push(callback);
+                    return function () {
+                        eventListeners[eventName] = eventListeners[eventName].filter(function (fn) {
+                            return fn !== callback;
+                        });
+                    };
+                }
+            };
+        }
+
+        function registerPlugin(definition) {
+            if (!definition || typeof definition.id !== 'string' || typeof definition.activate !== 'function') {
+                throw new Error('У плагина некорректное описание.');
+            }
+            if (!registry.some(function (item) { return item.id === definition.id; })) {
+                throw new Error('Плагин отсутствует в реестре: ' + definition.id);
+            }
+            definitions[definition.id] = definition;
+        }
+
+        window.MusicWavePluginAPI = { register: registerPlugin };
+
+        function findPlugin(id) {
+            return registry.find(function (plugin) { return plugin.id === id; });
+        }
+
+        function loadPluginScript(plugin) {
+            if (definitions[plugin.id]) return Promise.resolve(definitions[plugin.id]);
+            if (scriptLoads[plugin.id]) return scriptLoads[plugin.id];
+
+            var url = new URL(plugin.entry, window.location.href);
+            if (url.origin !== window.location.origin) {
+                return Promise.reject(new Error('Разрешены только плагины с этого сайта.'));
+            }
+
+            scriptLoads[plugin.id] = new Promise(function (resolve, reject) {
+                var element = document.createElement('script');
+                element.src = url.href;
+                element.async = true;
+                element.onload = function () {
+                    if (definitions[plugin.id]) resolve(definitions[plugin.id]);
+                    else reject(new Error('Файл загрузился, но плагин не зарегистрировался.'));
+                };
+                element.onerror = function () {
+                    delete scriptLoads[plugin.id];
+                    reject(new Error('Не удалось загрузить файл плагина.'));
+                };
+                document.head.appendChild(element);
+            });
+            return scriptLoads[plugin.id];
+        }
+
+        async function activatePlugin(plugin) {
+            if (activations[plugin.id]) return;
+            var definition = await loadPluginScript(plugin);
+            var cleanup = await definition.activate(createPluginAPI(plugin));
+            activations[plugin.id] = typeof cleanup === 'function' ? cleanup : function () {};
+            renderPluginList();
+        }
+
+        function deactivatePlugin(plugin) {
+            if (activations[plugin.id]) {
+                try { activations[plugin.id](); } catch (error) { console.error(error); }
+                delete activations[plugin.id];
+            }
+            actions[plugin.id] = {};
+            renderPluginList();
+        }
+
+        function categoryLabel(id) {
+            var item = categories.find(function (category) { return category.id === id; });
+            return item ? item.label : 'Другое';
+        }
+
+        function makeButton(label, className, handler) {
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'mw-plugin-action' + (className ? ' ' + className : '');
+            button.textContent = label;
+            button.addEventListener('click', handler);
+            return button;
+        }
+
+        function makeCard(plugin, isInstalled) {
+            var card = document.createElement('article');
+            card.className = 'mw-plugin-card';
+
+            var icon = document.createElement('div');
+            icon.className = 'mw-plugin-icon';
+            icon.textContent = plugin.icon || (plugin.category === 'player' ? '♫' : '＋');
+
+            var copy = document.createElement('div');
+            copy.className = 'mw-plugin-copy';
+            var titleRow = document.createElement('div');
+            titleRow.className = 'mw-plugin-title-row';
+            var title = document.createElement('span');
+            title.className = 'mw-plugin-title';
+            title.textContent = plugin.name || plugin.id;
+            var version = document.createElement('span');
+            version.className = 'mw-plugin-version';
+            version.textContent = 'v' + (plugin.version || '1.0');
+            titleRow.append(title, version);
+
+            var description = document.createElement('p');
+            description.className = 'mw-plugin-description';
+            description.textContent = plugin.description || 'Без описания.';
+            var meta = document.createElement('p');
+            meta.className = 'mw-plugin-meta';
+            meta.textContent = (plugin.author || 'Автор неизвестен') + ' · ' + categoryLabel(plugin.category);
+            copy.append(titleRow, description, meta);
+
+            var controls = document.createElement('div');
+            controls.className = 'mw-plugin-actions';
+
+            if (activeTab === 'store') {
+                if (isInstalled) {
+                    var installedText = document.createElement('span');
+                    installedText.className = 'mw-plugin-version';
+                    installedText.textContent = 'Установлен';
+                    controls.append(installedText);
+                } else {
+                    controls.append(makeButton('Установить', 'primary', async function () {
+                        installed.push(plugin.id);
+                        enabled[plugin.id] = true;
+                        saveStore();
+                        renderPluginList();
+                        try {
+                            await activatePlugin(plugin);
+                            setStatus('Плагин установлен и включён.', false);
+                        } catch (error) {
+                            setStatus(error.message || 'Ошибка установки.', true);
+                        }
+                    }));
+                }
+            } else {
+                var toggle = document.createElement('input');
+                toggle.type = 'checkbox';
+                toggle.className = 'mw-plugin-toggle';
+                toggle.checked = enabled[plugin.id] !== false;
+                toggle.title = toggle.checked ? 'Отключить плагин' : 'Включить плагин';
+                toggle.setAttribute('aria-label', 'Включить ' + (plugin.name || plugin.id));
+                toggle.addEventListener('change', async function () {
+                    enabled[plugin.id] = toggle.checked;
+                    saveStore();
+                    if (toggle.checked) {
+                        try {
+                            await activatePlugin(plugin);
+                            setStatus('Плагин включён.', false);
+                        } catch (error) {
+                            enabled[plugin.id] = false;
+                            toggle.checked = false;
+                            saveStore();
+                            setStatus(error.message || 'Не удалось включить плагин.', true);
+                        }
+                    } else {
+                        deactivatePlugin(plugin);
+                        setStatus('Плагин отключён.', false);
+                    }
+                    renderPluginList();
+                });
+                controls.append(toggle);
+
+                var pluginActions = actions[plugin.id] || {};
+                var actionIds = Object.keys(pluginActions);
+                if (actionIds.length) {
+                    controls.append(makeButton('Открыть', '', function () {
+                        try { pluginActions[actionIds[0]](); }
+                        catch (error) { setStatus(error.message || 'Ошибка плагина.', true); }
+                    }));
+                }
+
+                controls.append(makeButton('Удалить', 'danger', function () {
+                    deactivatePlugin(plugin);
+                    installed = installed.filter(function (id) { return id !== plugin.id; });
+                    delete enabled[plugin.id];
+                    saveStore();
+                    renderPluginList();
+                    setStatus('Плагин удалён из списка установленных.', false);
+                }));
+            }
+
+            card.append(icon, copy, controls);
+            return card;
+        }
+
+        function setStatus(message, isError) {
+            if (!statusNode) return;
+            statusNode.textContent = message;
+            statusNode.className = 'mw-plugin-status' + (isError ? ' error' : '');
+            statusNode.hidden = false;
+        }
+
+        function renderPluginList() {
+            if (!listNode) return;
+            listNode.replaceChildren();
+            var items = registry.filter(function (plugin) {
+                var installedNow = installed.indexOf(plugin.id) !== -1;
+                if (activeTab === 'installed' && !installedNow) return false;
+                if (activeTab === 'store' && installedNow) return false;
+                if (activeCategory !== 'all' && plugin.category !== activeCategory) return false;
+                var query = searchQuery.trim().toLowerCase();
+                if (query && [plugin.name, plugin.description, plugin.author, plugin.id].join(' ').toLowerCase().indexOf(query) === -1) return false;
+                return true;
+            });
+
+            if (!items.length) {
+                var empty = document.createElement('div');
+                empty.className = 'mw-plugin-empty';
+                empty.textContent = activeTab === 'installed'
+                    ? 'У тебя пока нет установленных плагинов.'
+                    : 'В этой категории пока нет плагинов.';
+                listNode.append(empty);
+                return;
+            }
+
+            items.forEach(function (plugin) {
+                listNode.append(makeCard(plugin, installed.indexOf(plugin.id) !== -1));
+            });
+        }
+
+        function renderCategories(container) {
+            categories.forEach(function (category) {
+                if (category.id === 'all' || registry.some(function (plugin) { return plugin.category === category.id; })) {
+                    var button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'mw-plugin-category' + (activeCategory === category.id ? ' is-active' : '');
+                    button.textContent = category.label;
+                    button.addEventListener('click', function () {
+                        activeCategory = category.id;
+                        renderCategories(container);
+                        renderPluginList();
+                    });
+                    container.append(button);
+                }
+            });
+        }
+
+        function openManager() {
+            if (managerOverlay) {
+                managerOverlay.classList.add('is-open');
+                renderPluginList();
+                return;
+            }
+
+            managerOverlay = document.createElement('div');
+            managerOverlay.className = 'mw-plugin-overlay is-open';
+            managerOverlay.innerHTML =
+                '<section class="mw-plugin-modal" role="dialog" aria-modal="true" aria-label="Менеджер плагинов">' +
+                    '<header class="mw-plugin-head">' +
+                        '<div class="mw-plugin-heading"><h2>Плагины</h2><p>Расширяй возможности своей музыкальной волны</p></div>' +
+                        '<button class="mw-plugin-close" type="button" aria-label="Закрыть">×</button>' +
+                    '</header>' +
+                    '<nav class="mw-plugin-tabs">' +
+                        '<button class="mw-plugin-tab is-active" data-tab="store" type="button">Магазин</button>' +
+                        '<button class="mw-plugin-tab" data-tab="installed" type="button">Установленные</button>' +
+                    '</nav>' +
+                    '<div class="mw-plugin-tools">' +
+                        '<input class="mw-plugin-search" type="search" placeholder="Поиск плагинов..." aria-label="Поиск плагинов">' +
+                        '<div class="mw-plugin-categories"></div>' +
+                    '</div>' +
+                    '<div class="mw-plugin-list"></div>' +
+                    '<div class="mw-plugin-status" hidden></div>' +
+                '</section>';
+            document.body.append(managerOverlay);
+
+            listNode = managerOverlay.querySelector('.mw-plugin-list');
+            statusNode = managerOverlay.querySelector('.mw-plugin-status');
+            var search = managerOverlay.querySelector('.mw-plugin-search');
+            var categoryNode = managerOverlay.querySelector('.mw-plugin-categories');
+
+            managerOverlay.querySelector('.mw-plugin-close').addEventListener('click', closeManager);
+            managerOverlay.addEventListener('click', function (event) {
+                if (event.target === managerOverlay) closeManager();
+            });
+            managerOverlay.querySelectorAll('.mw-plugin-tab').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    activeTab = button.dataset.tab;
+                    activeCategory = 'all';
+                    managerOverlay.querySelectorAll('.mw-plugin-tab').forEach(function (tab) {
+                        tab.classList.toggle('is-active', tab === button);
+                    });
+                    renderCategories(categoryNode);
+                    renderPluginList();
+                });
+            });
+            search.addEventListener('input', function () {
+                searchQuery = search.value;
+                renderPluginList();
+            });
+            renderCategories(categoryNode);
+            renderPluginList();
+            document.addEventListener('keydown', handleManagerEscape);
+        }
+
+        function handleManagerEscape(event) {
+            if (event.key === 'Escape') closeManager();
+        }
+
+        function closeManager() {
+            if (managerOverlay) managerOverlay.classList.remove('is-open');
+            document.removeEventListener('keydown', handleManagerEscape);
+        }
+
+        async function loadRegistry() {
+            try {
+                var url = new URL('./plugins/registry.json', window.location.href);
+                var response = await fetch(url.href, { cache: 'no-store' });
+                if (!response.ok) throw new Error('Не удалось загрузить каталог расширений.');
+                var data = await response.json();
+                if (!data || !Array.isArray(data.plugins)) throw new Error('Файл каталога имеет неверный формат.');
+                registry = data.plugins;
+                renderPluginList();
+                for (var index = 0; index < registry.length; index++) {
+                    var plugin = registry[index];
+                    if (installed.indexOf(plugin.id) !== -1 && enabled[plugin.id] !== false) {
+                        try { await activatePlugin(plugin); }
+                        catch (error) { console.warn('[MusicWave plugin]', plugin.id, error); }
+                    }
+                }
+            } catch (error) {
+                registry = [];
+                if (statusNode) setStatus(error.message || 'Не удалось открыть каталог плагинов.', true);
+                console.error('[MusicWave plugin manager]', error);
+            }
+        }
+
+        function initManagerButton() {
+            var controls = document.querySelector('.top-controls');
+            var playButton = document.getElementById('toggle-wave-btn');
+            if (!controls || !playButton) return;
+
+            var button = document.createElement('button');
+            button.id = 'plugins-manager-btn';
+            button.type = 'button';
+            button.title = 'Открыть магазин плагинов';
+            button.innerHTML =
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                    '<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/>' +
+                '</svg><span class="mw-plugin-button-label">Плагины</span>';
+            button.addEventListener('click', openManager);
+            controls.insertBefore(button, playButton);
+        }
+
+        function installTrackObserver() {
+            var title = document.getElementById('player-title');
+            var artist = document.getElementById('player-artist');
+            if (!title || !artist || !window.MutationObserver) return;
+            var observer = new MutationObserver(function () {
+                emit('trackchange', getCurrentTrack());
+            });
+            observer.observe(title, { childList: true, characterData: true, subtree: true });
+            observer.observe(artist, { childList: true, characterData: true, subtree: true });
+        }
+
+        function loadPluginPreferences() {
+            installed = Array.isArray(installed) ? installed : [];
+            enabled = enabled && typeof enabled === 'object' ? enabled : {};
+            saveStore();
+        }
+
+        loadPluginPreferences();
+        initManagerButton();
+        installTrackObserver();
+        loadRegistry();
+    })();
+    </script>
+
 </body>
 </html>
