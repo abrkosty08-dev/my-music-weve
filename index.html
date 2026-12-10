@@ -3203,6 +3203,7 @@ focusBtn.addEventListener('click', () => {
             });
             managerOverlay.querySelectorAll('.mw-plugin-tab').forEach(function (button) {
                 button.addEventListener('click', function () {
+                    if (!button.dataset.tab) return;
                     activeTab = button.dataset.tab;
                     activeCategory = 'all';
                     clearStatus();
