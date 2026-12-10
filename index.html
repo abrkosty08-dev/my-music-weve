@@ -2119,9 +2119,9 @@
             loading.textContent = 'Loading artist profile…';
             dialog.body.append(loading);
             try {
-                var base = /(^|\\.)vercel\\.app$/i.test(window.location.hostname)
+                var base = /(^|\.)vercel\.app$/i.test(window.location.hostname)
                     ? window.location.origin
-                    : (localStorage.getItem('mw_api_base_url') || '').replace(/\\/$/, '');
+                    : (localStorage.getItem('mw_api_base_url') || '').replace(/\/$/, '');
                 if (!base) throw new Error('MASTERPIECE API is not connected.');
                 var response = await fetch(base + '/api/deezer/artist?id=' + encodeURIComponent(artist.id));
                 var data = await response.json();
@@ -2202,9 +2202,9 @@
             loading.textContent = 'Loading album…';
             dialog.body.append(loading);
             try {
-                var base = /(^|\\.)vercel\\.app$/i.test(window.location.hostname)
+                var base = /(^|\.)vercel\.app$/i.test(window.location.hostname)
                     ? window.location.origin
-                    : (localStorage.getItem('mw_api_base_url') || '').replace(/\\/$/, '');
+                    : (localStorage.getItem('mw_api_base_url') || '').replace(/\/$/, '');
                 if (!base) throw new Error('MASTERPIECE API is not connected.');
                 var response = await fetch(base + '/api/deezer/album?id=' + encodeURIComponent(album.id));
                 var data = await response.json();
@@ -2336,9 +2336,9 @@
         }
 
         async function requestRemoteSearch(query) {
-            var base = /(^|\\.)vercel\\.app$/i.test(window.location.hostname)
+            var base = /(^|\.)vercel\.app$/i.test(window.location.hostname)
                 ? window.location.origin
-                : (localStorage.getItem('mw_api_base_url') || '').replace(/\\/$/, '');
+                : (localStorage.getItem('mw_api_base_url') || '').replace(/\/$/, '');
             if (!base) return;
 
             if (remoteSearchController) remoteSearchController.abort();
@@ -3341,7 +3341,7 @@ focusBtn.addEventListener('click', () => {
                 getCurrentTrack: getCurrentTrack,
                 serverFetch: async function (path) {
                     var autoBase = /(^|\.)vercel\.app$/i.test(window.location.hostname) ? window.location.origin : '';
-                    var base = (autoBase || localStorage.getItem('mw_api_base_url') || '').replace(/\/$/, '');
+                    : (localStorage.getItem('mw_api_base_url') || '').replace(/\/$/, '');
                     if (!base) throw new Error(pt('serverMissing'));
                     var response = await fetch(base + path, { headers: { accept: 'application/json' } });
                     var data = await response.json();
