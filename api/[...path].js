@@ -76,6 +76,37 @@ module.exports = async function handler(req, res) {
         { id: "discogs", status: process.env.DISCOGS_TOKEN ? "ready" : "needs-secret", features: ["artist-search", "release-search"] }
       ]});
     }
+    if (route === "/api/search") {
+      const query = param(url, "q", 160);
+      if (!query || query.length < 2) return sendJson(res, 400, { error: "Enter at least 2 characters." });
+      const encoded = encodeURIComponent(query);
+      const requests = await Promise.allSettled([
+        upstream("https://musicbrainz.org/ws/2/artist/?query=" + encoded + "&fmt=json&limit=6", { accept: "application/json" }, 30),
+        upstream("https://musicbrainz.org/ws/2/release/?query=" + encoded + "&fmt=json&limit=6", { accept: "application/json" }, 30),
+        upstream("https://api.deezer.com/search/track?q=" + encoded + "&limit=8", {}, 45)
+      ]);
+      const parse = (result) => {
+        if (result.status !== "fulfilled") return null;
+        try { return JSON.parse(result.value.body); } catch { return null; }
+      };
+      const artistData = parse(requests[0]);
+      const releaseData = parse(requests[1]);
+      const trackData = parse(requests[2]);
+      const sources = {
+        musicbrainzArtists: !!artistData,
+        musicbrainzReleases: !!releaseData,
+        deezerTracks: !!trackData
+      };
+      const hasAnySource = Object.values(sources).some(Boolean);
+      if (!hasAnySource) return sendJson(res, 502, { error: "All music search sources are temporarily unavailable.", sources });
+      res.setHeader("Cache-Control", "public, max-age=15, s-maxage=30, stale-while-revalidate=120");
+      return sendJson(res, 200, {
+        artists: artistData && Array.isArray(artistData.artists) ? artistData.artists.slice(0, 6) : [],
+        releases: releaseData && Array.isArray(releaseData.releases) ? releaseData.releases.slice(0, 6) : [],
+        tracks: trackData && Array.isArray(trackData.data) ? trackData.data.slice(0, 8) : [],
+        sources
+      });
+    }
     if (route === "/api/catalog") {
       const result = await upstream("https://raw.githubusercontent.com/NuclearPlayer/plugin-registry/master/plugins.json", {}, 300);
       res.setHeader("Content-Type", result.contentType);
