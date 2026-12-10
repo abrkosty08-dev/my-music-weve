@@ -683,6 +683,9 @@
             margin: 4px 0 18px 0;
             flex-shrink: 0;
             contain: strict;
+            /* Плавно растворяем края ДНК в фоне, чтобы не было видимой рамки canvas. */
+            -webkit-mask-image: radial-gradient(ellipse 50% 50% at center, #000 70%, transparent 100%);
+            mask-image: radial-gradient(ellipse 50% 50% at center, #000 70%, transparent 100%);
         }
 
         #dna-canvas {
