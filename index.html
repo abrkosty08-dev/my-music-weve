@@ -1944,6 +1944,12 @@
             }
         });
 
+        // Keep clicks on wave controls inside the popover; do not let the
+        // document-level outside-click handler close it while using sliders.
+        wavePopover.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+
         document.addEventListener('click', (e) => {
             if (!settingsPopover.contains(e.target) && !settingsBtn.contains(e.target) &&
                 !wavePopover.contains(e.target) && !waveSettingsBtn.contains(e.target)) {
