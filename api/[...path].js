@@ -80,30 +80,35 @@ module.exports = async function handler(req, res) {
       const query = param(url, "q", 160);
       if (!query || query.length < 2) return sendJson(res, 400, { error: "Enter at least 2 characters." });
       const encoded = encodeURIComponent(query);
+      // Deezer exposes separate public metadata search endpoints for artists, albums and tracks.
       const requests = await Promise.allSettled([
-        upstream("https://musicbrainz.org/ws/2/artist/?query=" + encoded + "&fmt=json&limit=6", { accept: "application/json" }, 30),
-        upstream("https://musicbrainz.org/ws/2/release/?query=" + encoded + "&fmt=json&limit=6", { accept: "application/json" }, 30),
+        upstream("https://api.deezer.com/search/artist?q=" + encoded + "&limit=6", {}, 45),
+        upstream("https://api.deezer.com/search/album?q=" + encoded + "&limit=6", {}, 45),
         upstream("https://api.deezer.com/search/track?q=" + encoded + "&limit=8", {}, 45)
       ]);
       const parse = (result) => {
         if (result.status !== "fulfilled") return null;
-        try { return JSON.parse(result.value.body); } catch { return null; }
+        try {
+          const value = JSON.parse(result.value.body);
+          return value && Array.isArray(value.data) ? value.data : null;
+        } catch { return null; }
       };
-      const artistData = parse(requests[0]);
-      const releaseData = parse(requests[1]);
-      const trackData = parse(requests[2]);
+      const artists = parse(requests[0]);
+      const albums = parse(requests[1]);
+      const tracks = parse(requests[2]);
       const sources = {
-        musicbrainzArtists: !!artistData,
-        musicbrainzReleases: !!releaseData,
-        deezerTracks: !!trackData
+        deezerArtists: !!artists,
+        deezerAlbums: !!albums,
+        deezerTracks: !!tracks
       };
-      const hasAnySource = Object.values(sources).some(Boolean);
-      if (!hasAnySource) return sendJson(res, 502, { error: "All music search sources are temporarily unavailable.", sources });
+      if (!Object.values(sources).some(Boolean)) {
+        return sendJson(res, 502, { error: "Music search is temporarily unavailable.", sources });
+      }
       res.setHeader("Cache-Control", "public, max-age=15, s-maxage=30, stale-while-revalidate=120");
       return sendJson(res, 200, {
-        artists: artistData && Array.isArray(artistData.artists) ? artistData.artists.slice(0, 6) : [],
-        releases: releaseData && Array.isArray(releaseData.releases) ? releaseData.releases.slice(0, 6) : [],
-        tracks: trackData && Array.isArray(trackData.data) ? trackData.data.slice(0, 8) : [],
+        artists: artists || [],
+        releases: albums || [],
+        tracks: tracks || [],
         sources
       });
     }
