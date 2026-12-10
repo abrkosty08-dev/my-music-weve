@@ -40,8 +40,9 @@
       brand:'НАСТРОЙКИ', settingsGroup:'Настройки', appGroup:'Приложение',
       appearance:'Оформление', general:'Общие', history:'История', integrations:'Интеграции', playback:'Воспроизведение', plugins:'Плагины', updates:'Обновления',
       shortcuts:'Сочетания клавиш', themes:'Темы', logs:'Логи', whatsNew:'Что нового?', close:'Закрыть настройки',
-      appearanceSection:'Оформление', fullscreen:'Полноэкранный режим', fullscreenDesc:'Разворачивает MASTERPIECE на весь экран. Нажми Esc, чтобы выйти.',
-      customHeader:'Пользовательская шапка приложения', customHeaderDesc:'Использует компактную панель MASTERPIECE вместо стандартной высокой шапки сайта.',
+      appearanceSection:'Оформление', borderless:'Окно без рамки', borderlessDesc:'Скрывает системную рамку окна. Недоступно в браузере; потребуется отдельное desktop-приложение.',
+      fullscreen:'Полноэкранный режим', fullscreenDesc:'Разворачивает MASTERPIECE на весь экран. Нажми Esc, чтобы выйти.',
+      customHeader:'Компактная верхняя панель', customHeaderDesc:'Сжимает верхнюю панель сайта, оставляя основные элементы управления. Не меняет рамку браузера.',
       titleStyle:'Стиль верхней панели', titleStyleDesc:'Выбери отображение верхней панели приложения.',
       styleAuto:'Auto', styleClassic:'Классический', styleMinimal:'Минимальный',
       dnaVisible:'Показывать ДНК-волну', dnaVisibleDesc:'Скрывает или показывает анимированную ДНК на главной странице.',
@@ -75,8 +76,9 @@
       brand:'SETTINGS', settingsGroup:'Settings', appGroup:'Application',
       appearance:'Appearance', general:'General', history:'History', integrations:'Integrations', playback:'Playback', plugins:'Plugins', updates:'Updates',
       shortcuts:'Keyboard shortcuts', themes:'Themes', logs:'Logs', whatsNew:'What’s new?', close:'Close settings',
-      appearanceSection:'Appearance', fullscreen:'Full-screen mode', fullscreenDesc:'Expands MASTERPIECE to fill the screen. Press Esc to exit.',
-      customHeader:'Custom app header', customHeaderDesc:'Uses a compact MASTERPIECE header instead of the standard tall page header.',
+      appearanceSection:'Appearance', borderless:'Borderless window', borderlessDesc:'Hides the system window frame. Not available in a browser; a separate desktop app is required.',
+      fullscreen:'Full-screen mode', fullscreenDesc:'Expands MASTERPIECE to fill the screen. Press Esc to exit.',
+      customHeader:'Compact top bar', customHeaderDesc:'Compacts the website header while keeping the main controls. It does not change the browser frame.',
       titleStyle:'Top bar style', titleStyleDesc:'Choose how the application header is displayed.',
       styleAuto:'Auto', styleClassic:'Classic', styleMinimal:'Minimal',
       dnaVisible:'Show DNA wave', dnaVisibleDesc:'Show or hide the animated DNA on the home page.',
@@ -110,8 +112,9 @@
       brand:'IMPOSTAZIONI', settingsGroup:'Impostazioni', appGroup:'Applicazione',
       appearance:'Aspetto', general:'Generali', history:'Cronologia', integrations:'Integrazioni', playback:'Riproduzione', plugins:'Plugin', updates:'Aggiornamenti',
       shortcuts:'Scorciatoie da tastiera', themes:'Temi', logs:'Log', whatsNew:'Novità?', close:'Chiudi impostazioni',
-      appearanceSection:'Aspetto', fullscreen:'Modalità a schermo intero', fullscreenDesc:'Espande MASTERPIECE a schermo intero. Premi Esc per uscire.',
-      customHeader:'Intestazione personalizzata dell’app', customHeaderDesc:'Usa un’intestazione compatta di MASTERPIECE al posto della barra standard più alta.',
+      appearanceSection:'Aspetto', borderless:'Finestra senza bordi', borderlessDesc:'Nasconde la cornice di sistema. Non disponibile nel browser; è necessaria un’app desktop separata.',
+      fullscreen:'Modalità a schermo intero', fullscreenDesc:'Espande MASTERPIECE a schermo intero. Premi Esc per uscire.',
+      customHeader:'Barra superiore compatta', customHeaderDesc:'Rende più compatta la barra superiore del sito mantenendo i controlli principali. Non modifica la cornice del browser.',
       titleStyle:'Stile della barra superiore', titleStyleDesc:'Scegli come visualizzare la barra superiore dell’applicazione.',
       styleAuto:'Auto', styleClassic:'Classico', styleMinimal:'Minimale',
       dnaVisible:'Mostra l’onda DNA', dnaVisibleDesc:'Mostra o nasconde l’animazione DNA nella pagina principale.',
@@ -286,6 +289,8 @@
 
     if (pageId === 'appearance') {
       var s = section(t('appearanceSection'));
+      var borderlessStatus = create('span', 'mw-settings-key', t('unavailable'));
+      row(s, t('borderless'), t('borderlessDesc'), borderlessStatus);
       var fullscreen = switchControl('fullscreen', !!document.fullscreenElement, async function (enabled) {
         try {
           if (enabled) {
@@ -595,6 +600,20 @@
       event.preventDefault();
       var search = document.getElementById('center-search-input');
       if (search) search.focus();
+    }
+  });
+
+  window.addEventListener('musicwave:playbackchange', function (event) {
+    var detail = event.detail || {};
+    if (typeof detail.shuffle === 'boolean') config.shuffle = detail.shuffle;
+    if (typeof detail.repeat === 'boolean') config.repeat = detail.repeat;
+    save();
+  });
+  window.addEventListener('musicwave:volumechange', function (event) {
+    var detail = event.detail || {};
+    if (typeof detail.volume === 'number' && Number.isFinite(detail.volume)) {
+      config.volume = Math.max(0, Math.min(1, detail.volume));
+      save();
     }
   });
 
