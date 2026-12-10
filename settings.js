@@ -1,0 +1,608 @@
+(function () {
+  'use strict';
+
+  var repoUrl = 'https://github.com/abrkosty08-dev/my-music-weve';
+  var settingsKey = 'musicWaveServiceSettings';
+  var defaults = {
+    fullscreen: false,
+    customHeader: false,
+    headerStyle: 'auto',
+    showDNA: true,
+    language: localStorage.getItem('myMusicLang') || 'ru',
+    saveHistory: true,
+    autoNext: true,
+    shuffle: false,
+    repeat: false,
+    volume: 0.85,
+    shortcuts: true,
+    theme: 'dark'
+  };
+
+  function readSettings() {
+    try {
+      var stored = JSON.parse(localStorage.getItem(settingsKey) || '{}');
+      return Object.assign({}, defaults, stored);
+    } catch (error) {
+      return Object.assign({}, defaults);
+    }
+  }
+
+  var config = readSettings();
+  var activePage = 'appearance';
+  var shell;
+  var content;
+  var pageTitle;
+  var statusNode;
+  var logs = readLogs();
+
+  var words = {
+    ru: {
+      brand:'НАСТРОЙКИ', settingsGroup:'Настройки', appGroup:'Приложение',
+      appearance:'Оформление', general:'Общие', history:'История', integrations:'Интеграции', playback:'Воспроизведение', plugins:'Плагины', updates:'Обновления',
+      shortcuts:'Сочетания клавиш', themes:'Темы', logs:'Логи', whatsNew:'Что нового?', close:'Закрыть настройки',
+      appearanceSection:'Оформление', fullscreen:'Полноэкранный режим', fullscreenDesc:'Разворачивает MASTERPIECE на весь экран. Нажми Esc, чтобы выйти.',
+      customHeader:'Пользовательская шапка приложения', customHeaderDesc:'Использует компактную панель MASTERPIECE вместо стандартной высокой шапки сайта.',
+      titleStyle:'Стиль верхней панели', titleStyleDesc:'Выбери отображение верхней панели приложения.',
+      styleAuto:'Auto', styleClassic:'Классический', styleMinimal:'Минимальный',
+      dnaVisible:'Показывать ДНК-волну', dnaVisibleDesc:'Скрывает или показывает анимированную ДНК на главной странице.',
+      generalSection:'Общие', language:'Язык', languageDesc:'Выбери предпочитаемый язык приложения.',
+      historySection:'История', saveHistory:'Сохранять историю прослушивания', saveHistoryDesc:'Сохраняет локальный список прослушанных треков.',
+      clearHistory:'Очистить историю', clearHistoryDesc:'Удаляет сохранённую историю прослушивания с этого устройства.', clear:'Очистить',
+      integrationsSection:'Интеграции', nuclearJam:'Nuclear Jam', unavailable:'Недоступно в веб-версии',
+      nuclearJamDesc:'Эта интеграция запускает локальный веб-сервер. GitHub Pages не может запускать фоновые локальные серверы; такая функция возможна только в отдельном desktop-приложении.',
+      pluginSources:'Источники и расширения', pluginSourcesDesc:'Управляй доступными расширениями музыкального сервиса.',
+      openPlugins:'Открыть менеджер плагинов',
+      playbackSection:'Воспроизведение', autoNext:'Автоматически включать следующий трек', autoNextDesc:'После окончания текущего трека автоматически запускает следующий.',
+      shuffle:'Случайное воспроизведение', shuffleDesc:'Включает перемешивание для кнопок предыдущего и следующего трека.',
+      repeat:'Повторять текущий трек', repeatDesc:'После окончания текущий трек начинается заново.',
+      volume:'Громкость по умолчанию', volumeDesc:'Уровень громкости музыкального плеера.',
+      pluginsSection:'Плагины', pluginsDesc:'Устанавливай, включай и удаляй расширения MASTERPIECE.', updatesSection:'Обновления',
+      updatesDesc:'MASTERPIECE размещён на GitHub Pages. Новые версии публикуются автоматически после обновления репозитория.',
+      checkUpdates:'Проверить репозиторий', openRepo:'Открыть GitHub', checking:'Проверяю...', latest:'Последний коммит', updateError:'Не удалось проверить репозиторий. Попробуй позже.',
+      shortcutsSection:'Сочетания клавиш', shortcutsEnabled:'Включить сочетания клавиш', shortcutsDesc:'Позволяет управлять плеером с клавиатуры.',
+      shortcutPlay:'Воспроизведение / пауза', shortcutSeek:'Перемотка на 5 секунд', shortcutSearch:'Перейти к поиску',
+      themesSection:'Темы', theme:'Тема приложения', themeDesc:'Настрой внешний вид основных областей MASTERPIECE.',
+      themeDark:'Тёмная', themeLight:'Светлая',
+      logsSection:'Логи приложения', logsDesc:'Здесь отображаются действия настроек и события приложения.', clearLogs:'Очистить логи', noLogs:'Пока нет записей.',
+      whatsNewSection:'Что нового?', whatsNewText:'Добавлены менеджер плагинов, категории расширений, эквалайзер и отдельная страница настроек. Настройки сохраняются в браузере на этом устройстве.',
+      saved:'Настройка сохранена.', clearedHistory:'История прослушивания очищена.', logsCleared:'Логи очищены.',
+      browserFullscreenUnsupported:'Полноэкранный режим не поддерживается этим браузером.',
+      fullscreenError:'Не удалось включить полноэкранный режим.',
+      shortcutsHint:'Пробел — воспроизведение / пауза · ← / → — перемотка на 5 секунд · Ctrl + K — поиск',
+      version:'Веб-версия · GitHub Pages', supportedInWeb:'Работает в браузере', noLocalServer:'Локальный сервер недоступен в GitHub Pages'
+    },
+    en: {
+      brand:'SETTINGS', settingsGroup:'Settings', appGroup:'Application',
+      appearance:'Appearance', general:'General', history:'History', integrations:'Integrations', playback:'Playback', plugins:'Plugins', updates:'Updates',
+      shortcuts:'Keyboard shortcuts', themes:'Themes', logs:'Logs', whatsNew:'What’s new?', close:'Close settings',
+      appearanceSection:'Appearance', fullscreen:'Full-screen mode', fullscreenDesc:'Expands MASTERPIECE to fill the screen. Press Esc to exit.',
+      customHeader:'Custom app header', customHeaderDesc:'Uses a compact MASTERPIECE header instead of the standard tall page header.',
+      titleStyle:'Top bar style', titleStyleDesc:'Choose how the application header is displayed.',
+      styleAuto:'Auto', styleClassic:'Classic', styleMinimal:'Minimal',
+      dnaVisible:'Show DNA wave', dnaVisibleDesc:'Show or hide the animated DNA on the home page.',
+      generalSection:'General', language:'Language', languageDesc:'Choose your preferred application language.',
+      historySection:'History', saveHistory:'Save listening history', saveHistoryDesc:'Stores a local list of tracks you have played.',
+      clearHistory:'Clear history', clearHistoryDesc:'Removes the listening history saved on this device.', clear:'Clear',
+      integrationsSection:'Integrations', nuclearJam:'Nuclear Jam', unavailable:'Unavailable in the web version',
+      nuclearJamDesc:'This integration starts a local web server. GitHub Pages cannot run local background servers; this feature requires a separate desktop application.',
+      pluginSources:'Sources and extensions', pluginSourcesDesc:'Manage the extensions available to the music service.',
+      openPlugins:'Open plugin manager',
+      playbackSection:'Playback', autoNext:'Automatically play the next track', autoNextDesc:'Starts the next track automatically when the current one ends.',
+      shuffle:'Shuffle playback', shuffleDesc:'Enables shuffle for the previous and next track controls.',
+      repeat:'Repeat current track', repeatDesc:'Restarts the current track when it ends.',
+      volume:'Default volume', volumeDesc:'Playback volume level for the music player.',
+      pluginsSection:'Plugins', pluginsDesc:'Install, enable and remove MASTERPIECE extensions.', updatesSection:'Updates',
+      updatesDesc:'MASTERPIECE is hosted on GitHub Pages. New versions are published automatically when the repository is updated.',
+      checkUpdates:'Check repository', openRepo:'Open GitHub', checking:'Checking...', latest:'Latest commit', updateError:'Could not check the repository. Please try again later.',
+      shortcutsSection:'Keyboard shortcuts', shortcutsEnabled:'Enable keyboard shortcuts', shortcutsDesc:'Lets you control the player using your keyboard.',
+      shortcutPlay:'Play / pause', shortcutSeek:'Seek by 5 seconds', shortcutSearch:'Focus search',
+      themesSection:'Themes', theme:'Application theme', themeDesc:'Customize the appearance of the main MASTERPIECE areas.',
+      themeDark:'Dark', themeLight:'Light',
+      logsSection:'Application logs', logsDesc:'Settings actions and application events appear here.', clearLogs:'Clear logs', noLogs:'No entries yet.',
+      whatsNewSection:'What’s new?', whatsNewText:'Added the plugin manager, extension categories, an equalizer and a dedicated settings page. Settings are saved in this browser on this device.',
+      saved:'Setting saved.', clearedHistory:'Listening history cleared.', logsCleared:'Logs cleared.',
+      browserFullscreenUnsupported:'Full-screen mode is not supported by this browser.',
+      fullscreenError:'Could not enable full-screen mode.',
+      shortcutsHint:'Space — play / pause · ← / → — seek by 5 seconds · Ctrl + K — search',
+      version:'Web version · GitHub Pages', supportedInWeb:'Works in browser', noLocalServer:'Local server is unavailable on GitHub Pages'
+    },
+    it: {
+      brand:'IMPOSTAZIONI', settingsGroup:'Impostazioni', appGroup:'Applicazione',
+      appearance:'Aspetto', general:'Generali', history:'Cronologia', integrations:'Integrazioni', playback:'Riproduzione', plugins:'Plugin', updates:'Aggiornamenti',
+      shortcuts:'Scorciatoie da tastiera', themes:'Temi', logs:'Log', whatsNew:'Novità?', close:'Chiudi impostazioni',
+      appearanceSection:'Aspetto', fullscreen:'Modalità a schermo intero', fullscreenDesc:'Espande MASTERPIECE a schermo intero. Premi Esc per uscire.',
+      customHeader:'Intestazione personalizzata dell’app', customHeaderDesc:'Usa un’intestazione compatta di MASTERPIECE al posto della barra standard più alta.',
+      titleStyle:'Stile della barra superiore', titleStyleDesc:'Scegli come visualizzare la barra superiore dell’applicazione.',
+      styleAuto:'Auto', styleClassic:'Classico', styleMinimal:'Minimale',
+      dnaVisible:'Mostra l’onda DNA', dnaVisibleDesc:'Mostra o nasconde l’animazione DNA nella pagina principale.',
+      generalSection:'Generali', language:'Lingua', languageDesc:'Scegli la lingua preferita dell’applicazione.',
+      historySection:'Cronologia', saveHistory:'Salva la cronologia di ascolto', saveHistoryDesc:'Salva localmente l’elenco dei brani ascoltati.',
+      clearHistory:'Cancella cronologia', clearHistoryDesc:'Rimuove la cronologia salvata su questo dispositivo.', clear:'Cancella',
+      integrationsSection:'Integrazioni', nuclearJam:'Nuclear Jam', unavailable:'Non disponibile nella versione web',
+      nuclearJamDesc:'Questa integrazione avvia un server web locale. GitHub Pages non può eseguire server locali in background; questa funzione richiede un’applicazione desktop separata.',
+      pluginSources:'Fonti ed estensioni', pluginSourcesDesc:'Gestisci le estensioni disponibili per il servizio musicale.',
+      openPlugins:'Apri il gestore dei plugin',
+      playbackSection:'Riproduzione', autoNext:'Riproduci automaticamente il brano successivo', autoNextDesc:'Avvia il brano successivo quando termina quello corrente.',
+      shuffle:'Riproduzione casuale', shuffleDesc:'Attiva la riproduzione casuale per i controlli del brano precedente e successivo.',
+      repeat:'Ripeti il brano corrente', repeatDesc:'Riavvia il brano corrente al termine.',
+      volume:'Volume predefinito', volumeDesc:'Livello del volume del lettore musicale.',
+      pluginsSection:'Plugin', pluginsDesc:'Installa, attiva e rimuovi le estensioni di MASTERPIECE.', updatesSection:'Aggiornamenti',
+      updatesDesc:'MASTERPIECE è ospitato su GitHub Pages. Le nuove versioni vengono pubblicate automaticamente quando il repository viene aggiornato.',
+      checkUpdates:'Controlla repository', openRepo:'Apri GitHub', checking:'Controllo...', latest:'Ultimo commit', updateError:'Impossibile controllare il repository. Riprova più tardi.',
+      shortcutsSection:'Scorciatoie da tastiera', shortcutsEnabled:'Attiva le scorciatoie da tastiera', shortcutsDesc:'Permette di controllare il lettore con la tastiera.',
+      shortcutPlay:'Riproduci / pausa', shortcutSeek:'Avanzamento di 5 secondi', shortcutSearch:'Vai alla ricerca',
+      themesSection:'Temi', theme:'Tema dell’applicazione', themeDesc:'Personalizza l’aspetto delle aree principali di MASTERPIECE.',
+      themeDark:'Scuro', themeLight:'Chiaro',
+      logsSection:'Log dell’applicazione', logsDesc:'Qui vengono mostrate le azioni delle impostazioni e gli eventi dell’applicazione.', clearLogs:'Cancella log', noLogs:'Nessuna registrazione.',
+      whatsNewSection:'Novità?', whatsNewText:'Aggiunti il gestore dei plugin, le categorie delle estensioni, un equalizzatore e una pagina dedicata alle impostazioni. Le impostazioni vengono salvate in questo browser.',
+      saved:'Impostazione salvata.', clearedHistory:'Cronologia di ascolto cancellata.', logsCleared:'Log cancellati.',
+      browserFullscreenUnsupported:'La modalità a schermo intero non è supportata da questo browser.',
+      fullscreenError:'Impossibile attivare la modalità a schermo intero.',
+      shortcutsHint:'Spazio — riproduci / pausa · ← / → — avanzamento di 5 secondi · Ctrl + K — ricerca',
+      version:'Versione web · GitHub Pages', supportedInWeb:'Funziona nel browser', noLocalServer:'Server locale non disponibile su GitHub Pages'
+    }
+  };
+
+  function lang() {
+    var value = localStorage.getItem('myMusicLang') || config.language || 'ru';
+    return words[value] ? value : 'ru';
+  }
+  function t(key) {
+    var dictionary = words[lang()] || words.ru;
+    return dictionary[key] || words.ru[key] || key;
+  }
+  function save() {
+    localStorage.setItem(settingsKey, JSON.stringify(config));
+    window.MusicWaveSettingsState = {
+      historyEnabled: config.saveHistory,
+      autoNext: config.autoNext
+    };
+  }
+  function readLogs() {
+    try { return JSON.parse(localStorage.getItem('musicWaveSettingsLogs') || '[]'); }
+    catch (error) { return []; }
+  }
+  function log(message) {
+    logs.unshift({ time: new Date().toLocaleTimeString(), message: message });
+    logs = logs.slice(0, 60);
+    localStorage.setItem('musicWaveSettingsLogs', JSON.stringify(logs));
+  }
+  function applyConfig() {
+    document.body.classList.toggle('mw-compact-header', !!config.customHeader);
+    document.body.classList.toggle('mw-custom-titlebar', !!config.customHeader);
+    document.body.classList.toggle('mw-hide-dna', !config.showDNA);
+    document.body.classList.toggle('mw-light-theme', config.theme === 'light');
+    document.body.dataset.headerStyle = config.headerStyle || 'auto';
+    window.MusicWaveSettingsState = {
+      historyEnabled: config.saveHistory,
+      autoNext: config.autoNext
+    };
+    if (typeof audio !== 'undefined' && audio) {
+      audio.volume = Number(config.volume);
+      var mainVolume = document.getElementById('volume-slider');
+      if (mainVolume) mainVolume.value = String(config.volume);
+    }
+    if (typeof isShuffle !== 'undefined') {
+      isShuffle = !!config.shuffle;
+      var shuffleButton = document.getElementById('shuffle-btn');
+      if (shuffleButton) shuffleButton.classList.toggle('active-mode', isShuffle);
+    }
+    if (typeof isRepeat !== 'undefined') {
+      isRepeat = !!config.repeat;
+      var repeatButton = document.getElementById('repeat-btn');
+      if (repeatButton) repeatButton.classList.toggle('active-mode', isRepeat);
+    }
+  }
+  function create(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function section(title, intro) {
+    var node = create('section', 'mw-settings-section');
+    node.append(create('h2', '', title));
+    if (intro) node.append(create('p', 'mw-settings-section-intro', intro));
+    return node;
+  }
+  function row(parent, label, description, control) {
+    var node = create('div', 'mw-settings-row');
+    var copy = create('div', 'mw-settings-copy');
+    copy.append(create('span', 'mw-settings-label', label));
+    if (description) copy.append(create('p', 'mw-settings-description', description));
+    var controls = create('div', 'mw-settings-control');
+    controls.append(control);
+    node.append(copy, controls);
+    parent.append(node);
+    return node;
+  }
+  function switchControl(key, value, callback) {
+    var input = create('input', 'mw-settings-switch');
+    input.type = 'checkbox';
+    input.checked = !!value;
+    input.addEventListener('change', function () {
+      config[key] = input.checked;
+      save();
+      if (callback) callback(input.checked);
+      log(t(key === 'saveHistory' ? 'saveHistory' : key === 'autoNext' ? 'autoNext' : key === 'shuffle' ? 'shuffle' : key === 'repeat' ? 'repeat' : key === 'showDNA' ? 'dnaVisible' : key === 'fullscreen' ? 'fullscreen' : 'customHeader'));
+      renderLogsIfOpen();
+    });
+    return input;
+  }
+  function selectControl(value, options, onChange) {
+    var select = create('select', 'mw-settings-select');
+    options.forEach(function (item) {
+      var option = create('option', '', item.label);
+      option.value = item.value;
+      select.append(option);
+    });
+    select.value = value;
+    select.addEventListener('change', function () { onChange(select.value); });
+    return select;
+  }
+  function button(label, className, callback) {
+    var btn = create('button', 'mw-settings-button' + (className ? ' ' + className : ''), label);
+    btn.type = 'button';
+    btn.addEventListener('click', callback);
+    return btn;
+  }
+  function setStatus(message, isError) {
+    if (!statusNode) return;
+    statusNode.textContent = message;
+    statusNode.className = 'mw-settings-status' + (isError ? ' error' : '');
+  }
+  function renderLogsIfOpen() {
+    if (activePage === 'logs') renderPage('logs');
+  }
+  function close() {
+    if (shell) shell.classList.remove('is-open');
+    document.body.classList.remove('mw-settings-open');
+  }
+  function openPluginManager() {
+    close();
+    if (window.MusicWavePluginManager && typeof window.MusicWavePluginManager.open === 'function') {
+      window.MusicWavePluginManager.open();
+    } else {
+      window.setTimeout(function () {
+        if (window.MusicWavePluginManager) window.MusicWavePluginManager.open();
+      }, 100);
+    }
+  }
+
+  function renderPage(pageId) {
+    activePage = pageId;
+    var labels = {
+      appearance:'appearance', general:'general', history:'history', integrations:'integrations',
+      playback:'playback', plugins:'plugins', updates:'updates', shortcuts:'shortcuts',
+      themes:'themes', logs:'logs', whatsNew:'whatsNew'
+    };
+    pageTitle.textContent = t(labels[pageId] || 'general');
+    shell.querySelectorAll('[data-settings-page]').forEach(function (item) {
+      item.classList.toggle('is-active', item.dataset.settingsPage === pageId);
+    });
+    content.replaceChildren();
+    statusNode = null;
+    var page = create('div', 'mw-settings-page');
+
+    if (pageId === 'appearance') {
+      var s = section(t('appearanceSection'));
+      var fullscreen = switchControl('fullscreen', !!document.fullscreenElement, async function (enabled) {
+        try {
+          if (enabled) {
+            if (!document.documentElement.requestFullscreen) throw new Error(t('browserFullscreenUnsupported'));
+            await document.documentElement.requestFullscreen();
+          } else if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+        } catch (error) {
+          config.fullscreen = !!document.fullscreenElement;
+          save();
+          renderPage('appearance');
+          setStatus(error.message || t('fullscreenError'), true);
+        }
+      });
+      row(s, t('fullscreen'), t('fullscreenDesc'), fullscreen);
+      var custom = switchControl('customHeader', config.customHeader, function (enabled) {
+        applyConfig();
+      });
+      row(s, t('customHeader'), t('customHeaderDesc'), custom);
+      var style = selectControl(config.headerStyle, [
+        { value:'auto', label:t('styleAuto') },
+        { value:'classic', label:t('styleClassic') },
+        { value:'minimal', label:t('styleMinimal') }
+      ], function (value) { config.headerStyle = value; save(); applyConfig(); log(t('titleStyle')); setStatus(t('saved')); });
+      row(s, t('titleStyle'), t('titleStyleDesc'), style);
+      var dna = switchControl('showDNA', config.showDNA, function () { applyConfig(); });
+      row(s, t('dnaVisible'), t('dnaVisibleDesc'), dna);
+      page.append(s);
+      var note = create('div', 'mw-settings-note', t('customHeaderDesc'));
+      page.append(note);
+      statusNode = create('div', 'mw-settings-status');
+      page.append(statusNode);
+    }
+
+    if (pageId === 'general') {
+      var s = section(t('generalSection'));
+      var languageSelect = selectControl(lang(), [
+        { value:'ru', label:'Русский' }, { value:'en', label:'English' }, { value:'it', label:'Italiano' }
+      ], function (value) {
+        if (typeof setLanguage === 'function') setLanguage(value);
+        config.language = value; save(); log(t('language')); renderPage('general');
+      });
+      row(s, t('language'), t('languageDesc'), languageSelect);
+      page.append(s);
+    }
+
+    if (pageId === 'history') {
+      var s = section(t('historySection'));
+      var history = switchControl('saveHistory', config.saveHistory, function () {
+        window.MusicWaveSettingsState.historyEnabled = config.saveHistory;
+        setStatus(t('saved'));
+      });
+      row(s, t('saveHistory'), t('saveHistoryDesc'), history);
+      var clearButton = button(t('clear'), 'danger', function () {
+        localStorage.setItem('myListenedHistory', '[]');
+        try { listenedHistory = []; renderHistoryShelves(); } catch (error) {}
+        log(t('clearHistory'));
+        setStatus(t('clearedHistory'));
+      });
+      row(s, t('clearHistory'), t('clearHistoryDesc'), clearButton);
+      page.append(s);
+      statusNode = create('div', 'mw-settings-status');
+      page.append(statusNode);
+    }
+
+    if (pageId === 'integrations') {
+      var s = section(t('integrationsSection'));
+      var unavailable = create('span', 'mw-settings-key', t('unavailable'));
+      row(s, t('nuclearJam'), t('nuclearJamDesc'), unavailable);
+      var pluginCard = create('div', 'mw-settings-open-plugin');
+      var copy = create('div');
+      copy.append(create('strong', '', t('pluginSources')), create('p', '', t('pluginSourcesDesc')));
+      pluginCard.append(copy, button(t('openPlugins'), 'primary', openPluginManager));
+      s.append(pluginCard);
+      page.append(s);
+    }
+
+    if (pageId === 'playback') {
+      var s = section(t('playbackSection'));
+      row(s, t('autoNext'), t('autoNextDesc'), switchControl('autoNext', config.autoNext, function () {
+        window.MusicWaveSettingsState.autoNext = config.autoNext; setStatus(t('saved'));
+      }));
+      row(s, t('shuffle'), t('shuffleDesc'), switchControl('shuffle', config.shuffle, function (enabled) {
+        if (typeof isShuffle !== 'undefined') isShuffle = enabled;
+        var btn = document.getElementById('shuffle-btn');
+        if (btn) btn.classList.toggle('active-mode', enabled);
+      }));
+      row(s, t('repeat'), t('repeatDesc'), switchControl('repeat', config.repeat, function (enabled) {
+        if (typeof isRepeat !== 'undefined') isRepeat = enabled;
+        var btn = document.getElementById('repeat-btn');
+        if (btn) btn.classList.toggle('active-mode', enabled);
+      }));
+      var volumeControl = create('div', 'mw-settings-control');
+      var volume = create('input', 'mw-settings-range');
+      volume.type = 'range'; volume.min = '0'; volume.max = '1'; volume.step = '0.01'; volume.value = String(config.volume);
+      var value = create('span', 'mw-settings-range-value', Math.round(config.volume * 100) + '%');
+      volume.addEventListener('input', function () {
+        config.volume = Number(volume.value);
+        if (typeof audio !== 'undefined') audio.volume = config.volume;
+        var mainSlider = document.getElementById('volume-slider');
+        if (mainSlider) mainSlider.value = volume.value;
+        value.textContent = Math.round(config.volume * 100) + '%';
+        save();
+      });
+      volumeControl.append(volume, value);
+      row(s, t('volume'), t('volumeDesc'), volumeControl);
+      page.append(s);
+    }
+
+    if (pageId === 'plugins') {
+      var s = section(t('pluginsSection'), t('pluginsDesc'));
+      var pluginCard = create('div', 'mw-settings-open-plugin');
+      var copy = create('div');
+      copy.append(create('strong', '', t('pluginsSection')), create('p', '', t('pluginsDesc')));
+      pluginCard.append(copy, button(t('openPlugins'), 'primary', openPluginManager));
+      s.append(pluginCard);
+      page.append(s);
+    }
+
+    if (pageId === 'updates') {
+      var s = section(t('updatesSection'), t('updatesDesc'));
+      var repoCard = create('div', 'mw-settings-open-plugin');
+      var copy = create('div');
+      copy.append(create('strong', '', 'MASTERPIECE'), create('p', '', t('version')));
+      repoCard.append(copy, button(t('openRepo'), '', function () { window.open(repoUrl, '_blank', 'noopener,noreferrer'); }));
+      s.append(repoCard);
+      var check = button(t('checkUpdates'), 'primary', async function () {
+        check.disabled = true;
+        check.textContent = t('checking');
+        try {
+          var response = await fetch('https://api.github.com/repos/abrkosty08-dev/my-music-weve/commits/main', { cache:'no-store' });
+          if (!response.ok) throw new Error(t('updateError'));
+          var data = await response.json();
+          var message = t('latest') + ': ' + String(data.sha || '').slice(0, 10);
+          setStatus(message, false);
+        } catch (error) {
+          setStatus(error.message || t('updateError'), true);
+        } finally {
+          check.disabled = false;
+          check.textContent = t('checkUpdates');
+        }
+      });
+      s.append(check);
+      page.append(s);
+      statusNode = create('div', 'mw-settings-status');
+      page.append(statusNode);
+    }
+
+    if (pageId === 'shortcuts') {
+      var s = section(t('shortcutsSection'), t('shortcutsDesc'));
+      row(s, t('shortcutsEnabled'), t('shortcutsDesc'), switchControl('shortcuts', config.shortcuts, function () { setStatus(t('saved')); }));
+      var list = create('div', 'mw-settings-shortcut-list');
+      [
+        [t('shortcutPlay'), 'Space'],
+        [t('shortcutSeek'), '← / →'],
+        [t('shortcutSearch'), 'Ctrl + K']
+      ].forEach(function (item) {
+        var line = create('div', 'mw-settings-shortcut');
+        line.append(create('span', '', item[0]), create('kbd', 'mw-settings-key', item[1]));
+        list.append(line);
+      });
+      s.append(list, create('p', 'mw-settings-description', t('shortcutsHint')));
+      page.append(s);
+    }
+
+    if (pageId === 'themes') {
+      var s = section(t('themesSection'));
+      var themeSelect = selectControl(config.theme, [
+        { value:'dark', label:t('themeDark') }, { value:'light', label:t('themeLight') }
+      ], function (value) {
+        config.theme = value; save(); applyConfig(); log(t('theme')); setStatus(t('saved'));
+      });
+      row(s, t('theme'), t('themeDesc'), themeSelect);
+      page.append(s);
+      statusNode = create('div', 'mw-settings-status');
+      page.append(statusNode);
+    }
+
+    if (pageId === 'logs') {
+      var s = section(t('logsSection'), t('logsDesc'));
+      var clear = button(t('clearLogs'), 'danger', function () {
+        logs = []; localStorage.setItem('musicWaveSettingsLogs', '[]'); renderPage('logs');
+      });
+      s.append(clear);
+      var list = create('div', 'mw-settings-log-list');
+      if (!logs.length) list.append(create('div', 'mw-settings-empty', t('noLogs')));
+      logs.forEach(function (entry) {
+        var line = create('div', 'mw-settings-log-entry');
+        line.append(create('span', 'mw-settings-log-time', entry.time), create('span', '', entry.message));
+        list.append(line);
+      });
+      s.append(list); page.append(s);
+    }
+
+    if (pageId === 'whatsNew') {
+      var s = section(t('whatsNewSection'));
+      s.append(create('div', 'mw-settings-note', t('whatsNewText')));
+      page.append(s);
+    }
+
+    content.append(page);
+    if (statusNode && !statusNode.textContent) statusNode.textContent = '';
+  }
+
+  function buildShell() {
+    shell = create('div', '');
+    shell.id = 'musicwave-settings-shell';
+    var sidebar = create('aside', 'mw-settings-sidebar');
+    var brand = create('div', 'mw-settings-brand', t('brand'));
+    sidebar.append(brand);
+
+    function navGroup(groupTitle, items) {
+      sidebar.append(create('div', 'mw-settings-group-label', groupTitle));
+      var nav = create('nav', 'mw-settings-nav');
+      items.forEach(function (item) {
+        var button = create('button', '', '');
+        button.type = 'button';
+        button.dataset.settingsPage = item.id;
+        button.append(create('span', 'mw-settings-nav-icon', item.icon), create('span', '', t(item.label)));
+        button.addEventListener('click', function () { renderPage(item.id); });
+        nav.append(button);
+      });
+      sidebar.append(nav);
+    }
+
+    navGroup(t('settingsGroup'), [
+      {id:'appearance',label:'appearance',icon:'◐'},
+      {id:'general',label:'general',icon:'⚙'},
+      {id:'history',label:'history',icon:'◷'},
+      {id:'integrations',label:'integrations',icon:'⌘'},
+      {id:'playback',label:'playback',icon:'♫'},
+      {id:'plugins',label:'plugins',icon:'⊞'},
+      {id:'updates',label:'updates',icon:'↻'}
+    ]);
+    navGroup(t('appGroup'), [
+      {id:'shortcuts',label:'shortcuts',icon:'⌨'},
+      {id:'plugins',label:'plugins',icon:'⊞'},
+      {id:'themes',label:'themes',icon:'◑'},
+      {id:'logs',label:'logs',icon:'▤'},
+      {id:'whatsNew',label:'whatsNew',icon:'✧'}
+    ]);
+
+    sidebar.append(create('div', 'mw-settings-sidebar-footer', 'MASTERPIECE · ' + t('version')));
+    var main = create('main', 'mw-settings-main');
+    var top = create('header', 'mw-settings-top');
+    pageTitle = create('h1', '', t('appearance'));
+    var closeButton = create('button', 'mw-settings-close', '×');
+    closeButton.type = 'button';
+    closeButton.title = t('close');
+    closeButton.setAttribute('aria-label', t('close'));
+    closeButton.addEventListener('click', close);
+    top.append(pageTitle, closeButton);
+    content = create('div', 'mw-settings-content');
+    main.append(top, content);
+    shell.append(sidebar, main);
+    document.body.append(shell);
+    shell.addEventListener('click', function (event) { if (event.target === shell) close(); });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && shell.classList.contains('is-open') && !document.fullscreenElement) close();
+    });
+  }
+
+  function open(page) {
+    if (!shell) buildShell();
+    shell.classList.add('is-open');
+    document.body.classList.add('mw-settings-open');
+    renderPage(page || 'appearance');
+    applyConfig();
+  }
+
+  document.addEventListener('fullscreenchange', function () {
+    config.fullscreen = !!document.fullscreenElement;
+    save();
+    if (activePage === 'appearance' && shell && shell.classList.contains('is-open')) renderPage('appearance');
+  });
+
+  window.addEventListener('musicwave:languagechange', function () {
+    config.language = localStorage.getItem('myMusicLang') || 'ru';
+    save();
+    if (shell && shell.classList.contains('is-open')) {
+      var scroll = content.scrollTop;
+      var current = activePage;
+      shell.remove();
+      shell = null;
+      buildShell();
+      shell.classList.add('is-open');
+      renderPage(current);
+      content.scrollTop = scroll;
+    }
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (!config.shortcuts || (shell && shell.classList.contains('is-open'))) return;
+    var tag = event.target && event.target.tagName ? event.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || event.target.isContentEditable) return;
+    if (event.code === 'Space') {
+      event.preventDefault();
+      var play = document.getElementById('bottom-play-btn');
+      if (play) play.click();
+    } else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      if (typeof audio !== 'undefined' && Number.isFinite(audio.duration)) {
+        event.preventDefault();
+        audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + (event.key === 'ArrowRight' ? 5 : -5)));
+      }
+    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      var search = document.getElementById('center-search-input');
+      if (search) search.focus();
+    }
+  });
+
+  window.MusicWaveSettingsState = {
+    historyEnabled: config.saveHistory,
+    autoNext: config.autoNext
+  };
+  applyConfig();
+  buildShell();
+  window.MusicWaveSettings = { open: open, close: close };
+})();
