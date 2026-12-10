@@ -1324,6 +1324,7 @@
         }
 
     </style>
+    <link rel="stylesheet" href="./settings.css">
 </head>
 <body>
 
@@ -1942,12 +1943,8 @@
         settingsBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             hideSearchDropdown();
-            const willOpen = !settingsPopover.classList.contains('visible');
             closePopovers();
-            if (willOpen) {
-                settingsPopover.classList.add('visible');
-                settingsBtn.classList.add('open');
-            }
+            if (window.MusicWaveSettings) window.MusicWaveSettings.open('appearance');
         });
 
         waveSettingsBtn.addEventListener('click', (e) => {
@@ -2306,8 +2303,11 @@
             subtitleEl.textContent = `${t('nowPlaying')}: ${item.title} — ${item.artist}`;
             updateBottomTrackSlot(item);
 
-            listenedHistory = [item, ...listenedHistory.filter(x => x.id !== item.id)];
-            localStorage.setItem('myListenedHistory', JSON.stringify(listenedHistory));
+            const historyEnabled = !window.MusicWaveSettingsState || window.MusicWaveSettingsState.historyEnabled !== false;
+            if (historyEnabled) {
+                listenedHistory = [item, ...listenedHistory.filter(x => x.id !== item.id)];
+                localStorage.setItem('myListenedHistory', JSON.stringify(listenedHistory));
+            }
 
             if (sessionUrls[item.id]) {
                 audio.src = sessionUrls[item.id];
@@ -2368,8 +2368,10 @@
             if (isRepeat) {
                 audio.currentTime = 0;
                 audio.play().catch(() => {});
-            } else {
+            } else if (!window.MusicWaveSettingsState || window.MusicWaveSettingsState.autoNext !== false) {
                 stepTrack(1);
+            } else {
+                setPlayState(false);
             }
         });
 
@@ -2393,16 +2395,19 @@
         shuffleBtn.addEventListener('click', () => {
             isShuffle = !isShuffle;
             shuffleBtn.classList.toggle('active-mode', isShuffle);
+            window.dispatchEvent(new CustomEvent('musicwave:playbackchange', { detail: { shuffle: isShuffle } }));
         });
 
         repeatBtn.addEventListener('click', () => {
             isRepeat = !isRepeat;
             repeatBtn.classList.toggle('active-mode', isRepeat);
+            window.dispatchEvent(new CustomEvent('musicwave:playbackchange', { detail: { repeat: isRepeat } }));
         });
 
         volumeSlider.addEventListener('input', () => {
             audio.volume = parseFloat(volumeSlider.value);
             audio.muted = audio.volume === 0;
+            window.dispatchEvent(new CustomEvent('musicwave:volumechange', { detail: { volume: audio.volume } }));
         });
 
         muteBtn.addEventListener('click', () => {
@@ -3246,6 +3251,7 @@
             saveStore();
         }
 
+        window.MusicWavePluginManager = { open: openManager };
         loadPluginPreferences();
         initManagerButton();
         installTrackObserver();
@@ -3253,5 +3259,6 @@
     })();
     </script>
 
+    <script src="./settings.js"></script>
 </body>
 </html>
