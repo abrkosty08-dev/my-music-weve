@@ -233,15 +233,94 @@
     return input;
   }
   function selectControl(value, options, onChange) {
-    var select = create('select', 'mw-settings-select');
-    options.forEach(function (item) {
-      var option = create('option', '', item.label);
-      option.value = item.value;
-      select.append(option);
+    var wrapper = create('div', 'mw-settings-dropdown');
+    var selectedValue = options.find(function (item) { return item.value === value; }) || options[0];
+    var trigger = create('button', 'mw-settings-dropdown-trigger');
+    trigger.type = 'button';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+
+    var label = create('span', 'mw-settings-dropdown-value', selectedValue ? selectedValue.label : '');
+    var arrow = create('span', 'mw-settings-dropdown-arrow', '⌄');
+    arrow.setAttribute('aria-hidden', 'true');
+    trigger.append(label, arrow);
+
+    var menu = create('div', 'mw-settings-dropdown-menu');
+    menu.setAttribute('role', 'listbox');
+    menu.hidden = true;
+
+    function closeMenu(returnFocus) {
+      wrapper.classList.remove('is-open');
+      trigger.setAttribute('aria-expanded', 'false');
+      menu.hidden = true;
+      if (returnFocus) trigger.focus();
+    }
+
+    function choose(item) {
+      selectedValue = item;
+      label.textContent = item.label;
+      renderOptions();
+      closeMenu(false);
+      onChange(item.value);
+    }
+
+    function renderOptions() {
+      menu.replaceChildren();
+      options.forEach(function (item) {
+        var option = create('button', 'mw-settings-dropdown-option');
+        option.type = 'button';
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', item.value === selectedValue.value ? 'true' : 'false');
+        option.classList.toggle('is-selected', item.value === selectedValue.value);
+        var text = create('span', '', item.label);
+        var check = create('span', 'mw-settings-dropdown-check', '✓');
+        check.setAttribute('aria-hidden', 'true');
+        option.append(text, check);
+        option.addEventListener('click', function () { choose(item); });
+        menu.append(option);
+      });
+    }
+
+    trigger.addEventListener('click', function () {
+      var willOpen = menu.hidden;
+      document.querySelectorAll('.mw-settings-dropdown.is-open').forEach(function (other) {
+        if (other !== wrapper) {
+          other.classList.remove('is-open');
+          var otherMenu = other.querySelector('.mw-settings-dropdown-menu');
+          var otherTrigger = other.querySelector('.mw-settings-dropdown-trigger');
+          if (otherMenu) otherMenu.hidden = true;
+          if (otherTrigger) otherTrigger.setAttribute('aria-expanded', 'false');
+        }
+      });
+      wrapper.classList.toggle('is-open', willOpen);
+      menu.hidden = !willOpen;
+      trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (willOpen) {
+        var selectedOption = menu.querySelector('.is-selected');
+        if (selectedOption) selectedOption.focus();
+      }
     });
-    select.value = value;
-    select.addEventListener('change', function () { onChange(select.value); });
-    return select;
+
+    wrapper.addEventListener('keydown', function (event) {
+      var optionsList = Array.prototype.slice.call(menu.querySelectorAll('.mw-settings-dropdown-option'));
+      var currentIndex = optionsList.indexOf(document.activeElement);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMenu(true);
+      } else if (event.key === 'ArrowDown' && !menu.hidden) {
+        event.preventDefault();
+        optionsList[Math.min(optionsList.length - 1, currentIndex + 1)]?.focus();
+      } else if (event.key === 'ArrowUp' && !menu.hidden) {
+        event.preventDefault();
+        optionsList[Math.max(0, currentIndex - 1)]?.focus();
+      } else if (event.key === 'Tab') {
+        closeMenu(false);
+      }
+    });
+
+    renderOptions();
+    wrapper.append(trigger, menu);
+    return wrapper;
   }
   function button(label, className, callback) {
     var btn = create('button', 'mw-settings-button' + (className ? ' ' + className : ''), label);
