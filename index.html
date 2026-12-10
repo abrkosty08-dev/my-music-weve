@@ -2671,7 +2671,7 @@ focusBtn.addEventListener('click', () => {
                 installError:'Не удалось установить плагин.', enableError:'Не удалось включить плагин.', pluginError:'Ошибка плагина.',
                 catalogLoadError:'Не удалось загрузить каталог расширений.', catalogFormatError:'Файл каталога имеет неверный формат.',
                 sameOriginOnly:'Разрешены только плагины с этого сайта.', registrationMissing:'Файл загрузился, но плагин не зарегистрировался.', fileLoadError:'Не удалось загрузить файл плагина.',
-                invalidPlugin:'У плагина некорректное описание.', pluginNotInRegistry:'Плагин отсутствует в каталоге.', registerActionError:'registerAction ожидает идентификатор и функцию.', pluginDefault:'Плагин'
+                invalidPlugin:'У плагина некорректное описание.', pluginNotInRegistry:'Плагин отсутствует в каталоге.', registerActionError:'registerAction ожидает идентификатор и функцию.', pluginDefault:'Плагин', serverConnect:'Подключить сервер', serverSaved:'Сервер успешно подключён.', serverFailed:'Не удалось подключиться к серверу.', serverPrompt:'Вставь URL своего Cloudflare Worker', serverMissing:'Сначала подключи сервер MASTERPIECE API.'
             },
             en: {
                 title:'Plugins', subtitle:'Extend the possibilities of your music wave', store:'Store', installedTab:'Installed', search:'Search plugins...', close:'Close', button:'Plugins', buttonTitle:'Open plugin store',
@@ -2682,7 +2682,7 @@ focusBtn.addEventListener('click', () => {
                 installError:'Could not install the plugin.', enableError:'Could not enable the plugin.', pluginError:'Plugin error.',
                 catalogLoadError:'Could not load the plugin catalog.', catalogFormatError:'The plugin catalog has an invalid format.',
                 sameOriginOnly:'Only plugins hosted on this site are allowed.', registrationMissing:'The file loaded, but the plugin did not register.', fileLoadError:'Could not load the plugin file.',
-                invalidPlugin:'The plugin definition is invalid.', pluginNotInRegistry:'The plugin is not in the catalog.', registerActionError:'registerAction expects an ID and a callback.', pluginDefault:'Plugin'
+                invalidPlugin:'The plugin definition is invalid.', pluginNotInRegistry:'The plugin is not in the catalog.', registerActionError:'registerAction expects an ID and a callback.', pluginDefault:'Plugin', serverConnect:'Connect server', serverSaved:'Server connected successfully.', serverFailed:'Could not connect to the server.', serverPrompt:'Paste your Cloudflare Worker URL', serverMissing:'Connect the MASTERPIECE API server first.'
             },
             it: {
                 title:'Plugin', subtitle:'Espandi le possibilità della tua onda musicale', store:'Negozio', installedTab:'Installati', search:'Cerca plugin...', close:'Chiudi', button:'Plugin', buttonTitle:'Apri il negozio dei plugin',
@@ -2693,7 +2693,7 @@ focusBtn.addEventListener('click', () => {
                 installError:'Impossibile installare il plugin.', enableError:'Impossibile attivare il plugin.', pluginError:'Errore del plugin.',
                 catalogLoadError:'Impossibile caricare il catalogo dei plugin.', catalogFormatError:'Il catalogo dei plugin ha un formato non valido.',
                 sameOriginOnly:'Sono consentiti solo i plugin ospitati su questo sito.', registrationMissing:'Il file è stato caricato, ma il plugin non si è registrato.', fileLoadError:'Impossibile caricare il file del plugin.',
-                invalidPlugin:'La definizione del plugin non è valida.', pluginNotInRegistry:'Il plugin non è presente nel catalogo.', registerActionError:'registerAction richiede un ID e una funzione.', pluginDefault:'Plugin'
+                invalidPlugin:'La definizione del plugin non è valida.', pluginNotInRegistry:'Il plugin non è presente nel catalogo.', registerActionError:'registerAction richiede un ID e una funzione.', pluginDefault:'Plugin', serverConnect:'Collega server', serverSaved:'Server collegato correttamente.', serverFailed:'Impossibile collegarsi al server.', serverPrompt:'Incolla l’URL del tuo Cloudflare Worker', serverMissing:'Collega prima il server API MASTERPIECE.'
             }
         };
         function getPluginLanguage() {
@@ -2807,6 +2807,14 @@ focusBtn.addEventListener('click', () => {
             if (!actions[plugin.id]) actions[plugin.id] = {};
             return {
                 getCurrentTrack: getCurrentTrack,
+                serverFetch: async function (path) {
+                    var base = (localStorage.getItem('mw_api_base_url') || '').replace(/\/$/, '');
+                    if (!base) throw new Error(pt('serverMissing'));
+                    var response = await fetch(base + path, { headers: { accept: 'application/json' } });
+                    var data = await response.json();
+                    if (!response.ok) throw new Error(data.error || ('API error ' + response.status));
+                    return data;
+                },
                 getAudioElement: getAudio,
                 openDialog: createDialog,
                 registerAction: function (actionId, callback) {
@@ -3122,6 +3130,8 @@ focusBtn.addEventListener('click', () => {
             var close = managerOverlay.querySelector('.mw-plugin-close');
             var search = managerOverlay.querySelector('.mw-plugin-search');
             var tabs = managerOverlay.querySelectorAll('.mw-plugin-tab');
+            var serverButton = managerOverlay.querySelector('.mw-plugin-server-connect');
+            if (serverButton) serverButton.textContent = pt('serverConnect');
             if (heading) heading.textContent = pt('title');
             if (subtitle) subtitle.textContent = pt('subtitle');
             if (close) { close.title = pt('close'); close.setAttribute('aria-label', pt('close')); }
@@ -3156,6 +3166,7 @@ focusBtn.addEventListener('click', () => {
                     '<nav class="mw-plugin-tabs">' +
                         '<button class="mw-plugin-tab is-active" data-tab="store" type="button">Магазин</button>' +
                         '<button class="mw-plugin-tab" data-tab="installed" type="button">Установленные</button>' +
+                        '<button class="mw-plugin-tab mw-plugin-server-connect" type="button">Подключить сервер</button>' +
                     '</nav>' +
                     '<div class="mw-plugin-tools">' +
                         '<input class="mw-plugin-search" type="search" placeholder="Поиск плагинов..." aria-label="Поиск плагинов">' +
@@ -3172,6 +3183,21 @@ focusBtn.addEventListener('click', () => {
             var categoryNode = managerOverlay.querySelector('.mw-plugin-categories');
 
             managerOverlay.querySelector('.mw-plugin-close').addEventListener('click', closeManager);
+            var serverButton = managerOverlay.querySelector('.mw-plugin-server-connect');
+            serverButton.addEventListener('click', async function () {
+                var value = window.prompt(pt('serverPrompt'), localStorage.getItem('mw_api_base_url') || '');
+                if (value === null) return;
+                value = value.trim().replace(/\/$/, '');
+                if (!/^https?:\/\//i.test(value)) { setStatus(pt('serverFailed') + ' Invalid URL.', true); return; }
+                try {
+                    var check = await fetch(value + '/health');
+                    var health = await check.json();
+                    if (!check.ok || !health.ok || health.service !== 'MASTERPIECE API') throw new Error('API health check failed');
+                    localStorage.setItem('mw_api_base_url', value);
+                    setStatus(pt('serverSaved'), false);
+                } catch (error) { setStatus(pt('serverFailed') + ' ' + error.message, true); }
+            });
+            serverButton.textContent = pt('serverConnect');
             managerOverlay.addEventListener('click', function (event) {
                 if (event.target === managerOverlay) closeManager();
             });
