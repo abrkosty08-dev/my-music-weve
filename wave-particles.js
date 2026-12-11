@@ -22,18 +22,20 @@
   var lastFrame = 0;
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var pointer = { x: -10000, y: -10000, active: false };
-  var pointerRadius = 118;
   var wave = readWaveConfig();
+  var pointerRadius = wave.repelRadius;
 
   function readWaveConfig() {
     try {
-      var value = JSON.parse(localStorage.getItem('myWaveConfig') || '{}');
+      var value = window.MWStorage ? window.MWStorage.getJSON('myWaveConfig', {}) : JSON.parse(localStorage.getItem('myWaveConfig') || '{}');
+      var savedRadius = Number(value.repelRadius);
       return {
-        speed: Math.max(0.25, Math.min(3, Number(value.speed) || 1)),
-        color: /^#[0-9a-f]{6}$/i.test(value.color || '') ? value.color : '#ffffff'
+        speed: Math.max(0.2, Math.min(3, Number(value.speed) || 1)),
+        color: /^#[0-9a-f]{6}$/i.test(value.color || '') ? value.color : '#ffffff',
+        repelRadius: Number.isFinite(savedRadius) ? Math.max(0, Math.min(220, savedRadius)) : 110
       };
     } catch (error) {
-      return { speed: 1, color: '#ffffff' };
+      return { speed: 1, color: '#ffffff', repelRadius: 110 };
     }
   }
 
@@ -62,6 +64,7 @@
     canvas.style.height = height + 'px';
     canvas.style.flex = 'none';
     canvas.style.margin = '0';
+    canvas.style.pointerEvents = 'none';
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -107,6 +110,7 @@
   }
 
   function draw(timestamp) {
+    rafId = 0;
     if (!enabled || document.hidden) {
       rafId = 0;
       return;
@@ -116,7 +120,6 @@
     lastFrame = timestamp;
 
     ctx.clearRect(0, 0, width, height);
-    wave = readWaveConfig();
     var rgb = colorChannels(wave.color);
     var motion = reducedMotion ? 0 : wave.speed;
 
@@ -207,6 +210,15 @@
     }
   }
 
+  window.addEventListener('musicwave:waveconfigchange', function (event) {
+    var detail = event.detail || {};
+    var nextSpeed = Number(detail.speed);
+    if (Number.isFinite(nextSpeed)) wave.speed = Math.max(0.2, Math.min(3, nextSpeed));
+    if (/^#[0-9a-f]{6}$/i.test(detail.color || '')) wave.color = detail.color;
+    var nextRadius = Number(detail.repelRadius);
+    if (Number.isFinite(nextRadius)) pointerRadius = Math.max(0, Math.min(220, nextRadius));
+  });
+
   if ('ResizeObserver' in window) {
     new ResizeObserver(resize).observe(mainArea);
   }
@@ -230,7 +242,7 @@
   resize();
   var saved = false;
   try {
-    var settings = JSON.parse(localStorage.getItem('musicWaveServiceSettings') || '{}');
+    var settings = window.MWStorage ? window.MWStorage.getJSON('musicWaveServiceSettings', {}) : JSON.parse(localStorage.getItem('musicWaveServiceSettings') || '{}');
     saved = settings.waveParticles === true;
   } catch (error) {}
   setEnabled(saved);

@@ -5,6 +5,7 @@
 const ALLOWED_ORIGINS = new Set([
   "https://abrkosty08-dev.github.io",
   "https://my-music-weve.vercel.app",
+  "https://masterpice-git-main-kosty-abr-lp.vercel.app",
   "http://localhost:8787",
   "http://127.0.0.1:8787",
   "http://localhost:8788",
