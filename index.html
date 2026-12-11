@@ -1782,6 +1782,8 @@
                 mainTitle: 'Моя волна',
                 subtitleDefault: 'Персональная подборка треков и рекомендаций для вас',
                 nowPlaying: 'Сейчас играет',
+                previewNote: ' — фрагмент около 30 секунд',
+                previewEnded: 'Фрагмент закончился. Полная версия недоступна в превью Deezer.',
                 langLabel: 'Язык / Language',
                 waveTitle: 'Настройки волны',
                 waveReset: 'Сброс',
@@ -1822,6 +1824,8 @@
                 mainTitle: 'My Wave',
                 subtitleDefault: 'Personal selection of tracks and recommendations for you',
                 nowPlaying: 'Now playing',
+                previewNote: ' — about a 30-second preview',
+                previewEnded: 'Preview ended. The full track is not available in Deezer previews.',
                 langLabel: 'Language',
                 waveTitle: 'Wave settings',
                 waveReset: 'Reset',
@@ -1862,6 +1866,8 @@
                 mainTitle: 'La mia onda',
                 subtitleDefault: 'Selezione personale di brani e consigli per te',
                 nowPlaying: 'In riproduzione',
+                previewNote: ' — anteprima di circa 30 secondi',
+                previewEnded: 'Anteprima terminata. La versione completa non è disponibile nelle anteprime Deezer.',
                 langLabel: 'Lingua',
                 waveTitle: 'Impostazioni onda',
                 waveReset: 'Ripristina',
@@ -3275,11 +3281,14 @@
                 var metadataReady = await metadataPromise;
                 if (!metadataReady || requestId !== playbackRequestId) return;
 
+                // Always begin a newly selected track from its first second.
+                try { audio.currentTime = 0; } catch (seekError) { console.warn('[MusicWave] Could not reset track position:', seekError); }
                 updateSeekProgress();
                 await audio.play();
 
                 if (requestId !== playbackRequestId) return;
-                subtitleEl.textContent = `${t('nowPlaying')}: ${item.title} — ${item.artist}`;
+                var isDeezerPreview = item.source === 'deezer' || String(item.id || '').startsWith('deezer-track-');
+                subtitleEl.textContent = `${t('nowPlaying')}: ${item.title} — ${item.artist}` + (isDeezerPreview ? t('previewNote') : '');
                 setPlayState(true);
             } catch (error) {
                 if (requestId !== playbackRequestId) return;
@@ -3349,6 +3358,15 @@
         audio.addEventListener('ended', () => {
             // Complete the bar at the exact end of the current audio source.
             updateSeekProgress(true);
+
+            // Deezer exposes short excerpts, not complete tracks. Do not silently
+            // jump to another song when such an excerpt ends.
+            var endedItem = savedItems.find(function (item) { return item.id === currentPlayingId; });
+            if (endedItem && (endedItem.source === 'deezer' || String(endedItem.id || '').startsWith('deezer-track-'))) {
+                setPlayState(false);
+                subtitleEl.textContent = t('previewEnded');
+                return;
+            }
 
             if (isRepeat) {
                 audio.currentTime = 0;
