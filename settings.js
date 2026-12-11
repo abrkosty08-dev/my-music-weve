@@ -16,7 +16,13 @@
     repeat: false,
     volume: 0.85,
     shortcuts: true,
-    theme: 'dark'
+    theme: 'dark',
+    miniStyle: 'full',
+    miniPosition: 'bottom-right',
+    miniBackground: 'theme',
+    miniProgress: 'line',
+    miniCover: 'square',
+    miniShape: 'default'
   };
 
   function readSettings() {
@@ -38,7 +44,8 @@
 
   var words = {
     ru: {
-      brand:'НАСТРОЙКИ', settingsGroup:'Настройки', appGroup:'Приложение',
+      brand:'НАСТРОЙКИ', settingsGroup:'Аккаунт', appGroup:'Приложение', interfaceGroup:'Интерфейс',
+      statistics:'Статистика', notifications:'Уведомления', audio:'Аудио', proxy:'Прокси', about:'О приложении', view:'Вид', player:'Плеер', miniPlayer:'Мини плеер', overlay:'Оверлей', custom:'Кастом', workshop:'Мастерская',
       appearance:'Оформление', general:'Общие', history:'История', integrations:'Интеграции', playback:'Воспроизведение', plugins:'Плагины', updates:'Обновления',
       shortcuts:'Сочетания клавиш', themes:'Темы', logs:'Логи', whatsNew:'Что нового?', close:'Закрыть настройки',
       appearanceSection:'Оформление', borderless:'Окно без рамки', borderlessDesc:'Скрывает системную рамку окна. Недоступно в браузере; потребуется отдельное desktop-приложение.',
@@ -72,10 +79,15 @@
       browserFullscreenUnsupported:'Полноэкранный режим не поддерживается этим браузером.',
       fullscreenError:'Не удалось включить полноэкранный режим.',
       shortcutsHint:'Пробел — воспроизведение / пауза · ← / → — перемотка на 5 секунд · Ctrl + K — поиск',
+      miniPlayerSection:'Мини плеер', miniStyle:'Стиль', miniStyleDesc:'Как выглядит компактный плеер у края окна, пока большой закрыт.',
+      miniPosition:'Позиция', miniPositionDesc:'У какого края окна находится мини плеер.', miniBackground:'Фон', miniBackgroundDesc:'Чем заполнен мини плеер.', miniProgress:'Прогресс', miniProgressDesc:'Как отображается прогресс воспроизведения.', miniCover:'Обложка', miniCoverDesc:'Форма изображения обложки.', miniShape:'Форма', miniShapeDesc:'Форма самого мини плеера.',
+      full:'Полный', rounded:'Закруглённый', hybrid:'Гибрид', bottomRight:'Снизу справа', bottomLeft:'Снизу слева', topRight:'Сверху справа', topLeft:'Сверху слева', themeBackground:'Тема', coverBackground:'Обложка', coverTint:'Цвет обложки', progressLine:'Линия', progressBackground:'Фоном', progressAround:'Вокруг обложки', square:'По умолчанию', round:'Круглая', capsule:'Капсула',
+      placeholderTitle:'Раздел подготовлен', placeholderDesc:'Настройки этого раздела будут добавлены отдельно. Остальные параметры MASTERPIECE продолжают работать.',
       version:'Веб-версия · GitHub Pages', supportedInWeb:'Работает в браузере', noLocalServer:'Локальный сервер недоступен в GitHub Pages'
     },
     en: {
-      brand:'SETTINGS', settingsGroup:'Settings', appGroup:'Application',
+      brand:'SETTINGS', settingsGroup:'Account', appGroup:'Application', interfaceGroup:'Interface',
+      statistics:'Statistics', notifications:'Notifications', audio:'Audio', proxy:'Proxy', about:'About', view:'View', player:'Player', miniPlayer:'Mini player', overlay:'Overlay', custom:'Custom', workshop:'Workshop',
       appearance:'Appearance', general:'General', history:'History', integrations:'Integrations', playback:'Playback', plugins:'Plugins', updates:'Updates',
       shortcuts:'Keyboard shortcuts', themes:'Themes', logs:'Logs', whatsNew:'What’s new?', close:'Close settings',
       appearanceSection:'Appearance', borderless:'Borderless window', borderlessDesc:'Hides the system window frame. Not available in a browser; a separate desktop app is required.',
@@ -109,10 +121,15 @@
       browserFullscreenUnsupported:'Full-screen mode is not supported by this browser.',
       fullscreenError:'Could not enable full-screen mode.',
       shortcutsHint:'Space — play / pause · ← / → — seek by 5 seconds · Ctrl + K — search',
+      miniPlayerSection:'Mini player', miniStyle:'Style', miniStyleDesc:'How the compact player looks at the edge of the window while the main player is closed.',
+      miniPosition:'Position', miniPositionDesc:'Which edge of the window the mini player sits on.', miniBackground:'Background', miniBackgroundDesc:'What fills the mini player.', miniProgress:'Progress', miniProgressDesc:'How playback progress is displayed.', miniCover:'Cover', miniCoverDesc:'Shape of the cover artwork.', miniShape:'Shape', miniShapeDesc:'Shape of the mini player itself.',
+      full:'Full', rounded:'Rounded', hybrid:'Hybrid', bottomRight:'Bottom right', bottomLeft:'Bottom left', topRight:'Top right', topLeft:'Top left', themeBackground:'Theme', coverBackground:'Cover', coverTint:'Cover tint', progressLine:'Line', progressBackground:'Background', progressAround:'Around cover', square:'Default', round:'Round', capsule:'Capsule',
+      placeholderTitle:'Section prepared', placeholderDesc:'Settings for this section will be added separately. Other MASTERPIECE settings continue to work.',
       version:'Web version · GitHub Pages', supportedInWeb:'Works in browser', noLocalServer:'Local server is unavailable on GitHub Pages'
     },
     it: {
-      brand:'IMPOSTAZIONI', settingsGroup:'Impostazioni', appGroup:'Applicazione',
+      brand:'IMPOSTAZIONI', settingsGroup:'Account', appGroup:'Applicazione', interfaceGroup:'Interfaccia',
+      statistics:'Statistiche', notifications:'Notifiche', audio:'Audio', proxy:'Proxy', about:'Informazioni', view:'Aspetto', player:'Lettore', miniPlayer:'Mini player', overlay:'Overlay', custom:'Personalizzazione', workshop:'Laboratorio',
       appearance:'Aspetto', general:'Generali', history:'Cronologia', integrations:'Integrazioni', playback:'Riproduzione', plugins:'Plugin', updates:'Aggiornamenti',
       shortcuts:'Scorciatoie da tastiera', themes:'Temi', logs:'Log', whatsNew:'Novità?', close:'Chiudi impostazioni',
       appearanceSection:'Aspetto', borderless:'Finestra senza bordi', borderlessDesc:'Nasconde la cornice di sistema. Non disponibile nel browser; è necessaria un’app desktop separata.',
@@ -146,6 +163,10 @@
       browserFullscreenUnsupported:'La modalità a schermo intero non è supportata da questo browser.',
       fullscreenError:'Impossibile attivare la modalità a schermo intero.',
       shortcutsHint:'Spazio — riproduci / pausa · ← / → — avanzamento di 5 secondi · Ctrl + K — ricerca',
+      miniPlayerSection:'Mini player', miniStyle:'Stile', miniStyleDesc:'Aspetto del mini player sul bordo della finestra quando il lettore principale è chiuso.',
+      miniPosition:'Posizione', miniPositionDesc:'Su quale bordo della finestra si trova il mini player.', miniBackground:'Sfondo', miniBackgroundDesc:'Riempimento del mini player.', miniProgress:'Avanzamento', miniProgressDesc:'Come viene mostrato l’avanzamento della riproduzione.', miniCover:'Copertina', miniCoverDesc:'Forma dell’immagine di copertina.', miniShape:'Forma', miniShapeDesc:'Forma del mini player.',
+      full:'Completo', rounded:'Arrotondato', hybrid:'Ibrido', bottomRight:'In basso a destra', bottomLeft:'In basso a sinistra', topRight:'In alto a destra', topLeft:'In alto a sinistra', themeBackground:'Tema', coverBackground:'Copertina', coverTint:'Colore copertina', progressLine:'Linea', progressBackground:'Sfondo', progressAround:'Intorno alla copertina', square:'Predefinita', round:'Rotonda', capsule:'Capsula',
+      placeholderTitle:'Sezione preparata', placeholderDesc:'Le impostazioni di questa sezione saranno aggiunte separatamente. Le altre impostazioni di MASTERPIECE continuano a funzionare.',
       version:'Versione web · GitHub Pages', supportedInWeb:'Funziona nel browser', noLocalServer:'Server locale non disponibile su GitHub Pages'
     }
   };
@@ -182,6 +203,12 @@
     document.body.classList.toggle('mw-light-theme', config.theme === 'light');
     document.body.dataset.theme = config.theme || 'dark';
     document.body.dataset.headerStyle = config.headerStyle || 'auto';
+    document.body.dataset.miniStyle = config.miniStyle || 'full';
+    document.body.dataset.miniPosition = config.miniPosition || 'bottom-right';
+    document.body.dataset.miniBackground = config.miniBackground || 'theme';
+    document.body.dataset.miniProgress = config.miniProgress || 'line';
+    document.body.dataset.miniCover = config.miniCover || 'square';
+    document.body.dataset.miniShape = config.miniShape || 'default';
     window.MusicWaveSettingsState = {
       historyEnabled: config.saveHistory,
       autoNext: config.autoNext
@@ -364,9 +391,9 @@
   function renderPage(pageId) {
     activePage = pageId;
     var labels = {
-      appearance:'appearance', general:'general', history:'history', integrations:'integrations',
-      playback:'playback', plugins:'plugins', updates:'updates', shortcuts:'shortcuts',
-      themes:'themes', logs:'logs', whatsNew:'whatsNew'
+      appearance:'view', view:'view', general:'general', history:'history', integrations:'integrations',
+      playback:'player', player:'player', audio:'audio', miniPlayer:'miniPlayer', plugins:'plugins', updates:'updates', shortcuts:'shortcuts',
+      themes:'workshop', workshop:'workshop', logs:'logs', whatsNew:'about', about:'about', statistics:'statistics', notifications:'notifications', proxy:'proxy', overlay:'overlay', custom:'custom'
     };
     pageTitle.textContent = t(labels[pageId] || 'general');
     shell.querySelectorAll('[data-settings-page]').forEach(function (item) {
@@ -418,6 +445,66 @@
       page.append(note);
       statusNode = create('div', 'mw-settings-status');
       page.append(statusNode);
+    }
+
+    if (pageId === 'miniPlayer') {
+      var s = section(t('miniPlayerSection'), t('miniStyleDesc'));
+      function miniChoices(key, label, description, choices, current) {
+        var group = create('div', 'mw-mini-choice-group');
+        choices.forEach(function (choice) {
+          var option = button(choice.label, 'mw-mini-choice' + (config[key] === choice.value ? ' is-selected' : ''), function () {
+            config[key] = choice.value; save(); applyConfig(); log(label);
+            renderPage('miniPlayer');
+          });
+          option.setAttribute('aria-pressed', config[key] === choice.value ? 'true' : 'false');
+          group.append(option);
+        });
+        row(s, label, description, group);
+      }
+      var preview = create('div', 'mw-mini-preview-wrap');
+      preview.innerHTML = '<div class="mw-mini-preview"><span class="mw-mini-preview-art"></span><span class="mw-mini-preview-copy"><i></i><i></i></span><span class="mw-mini-preview-dots">••</span><span class="mw-mini-preview-progress"></span></div>';
+      s.append(preview);
+      miniChoices('miniStyle', t('miniStyle'), t('miniStyleDesc'), [
+        {value:'full',label:t('full')},{value:'rounded',label:t('rounded')},{value:'hybrid',label:t('hybrid')}
+      ]);
+      miniChoices('miniPosition', t('miniPosition'), t('miniPositionDesc'), [
+        {value:'bottom-left',label:t('bottomLeft')},{value:'bottom-right',label:t('bottomRight')},{value:'top-left',label:t('topLeft')},{value:'top-right',label:t('topRight')}
+      ]);
+      miniChoices('miniBackground', t('miniBackground'), t('miniBackgroundDesc'), [
+        {value:'theme',label:t('themeBackground')},{value:'cover',label:t('coverBackground')},{value:'cover-tint',label:t('coverTint')}
+      ]);
+      miniChoices('miniProgress', t('miniProgress'), t('miniProgressDesc'), [
+        {value:'line',label:t('progressLine')},{value:'background',label:t('progressBackground')},{value:'around',label:t('progressAround')}
+      ]);
+      miniChoices('miniCover', t('miniCover'), t('miniCoverDesc'), [
+        {value:'square',label:t('square')},{value:'round',label:t('round')}
+      ]);
+      miniChoices('miniShape', t('miniShape'), t('miniShapeDesc'), [
+        {value:'default',label:t('square')},{value:'capsule',label:t('capsule')}
+      ]);
+      page.append(s);
+      statusNode = create('div', 'mw-settings-status');
+      page.append(statusNode);
+    }
+
+    if (['statistics','notifications','proxy','overlay','custom'].indexOf(pageId) !== -1) {
+      var s = section(t(pageId), t('placeholderDesc'));
+      s.append(create('div', 'mw-settings-note', t('placeholderTitle')));
+      page.append(s);
+    }
+
+    if (pageId === 'audio') {
+      pageTitle.textContent = t('audio');
+      var audioPage = create('div', 'mw-settings-page');
+      var audioSection = section(t('playbackSection'));
+      row(audioSection, t('volume'), t('volumeDesc'), (function () {
+        var wrap = create('div', 'mw-settings-control');
+        var range = create('input', 'mw-settings-range'); range.type='range'; range.min='0'; range.max='1'; range.step='0.01'; range.value=String(config.volume);
+        var val = create('span','mw-settings-range-value',Math.round(config.volume*100)+'%');
+        range.addEventListener('input',function(){config.volume=Number(range.value);if(typeof audio!=='undefined')audio.volume=config.volume;val.textContent=Math.round(config.volume*100)+'%';save();});
+        wrap.append(range,val); return wrap;
+      })());
+      audioPage.append(audioSection); content.append(audioPage); return;
     }
 
     if (pageId === 'general') {
@@ -617,20 +704,24 @@
     }
 
     navGroup(t('settingsGroup'), [
-      {id:'appearance',label:'appearance',icon:'◐'},
-      {id:'general',label:'general',icon:'⚙'},
-      {id:'history',label:'history',icon:'◷'},
-      {id:'integrations',label:'integrations',icon:'⌘'},
-      {id:'playback',label:'playback',icon:'♫'},
-      {id:'plugins',label:'plugins',icon:'⊞'},
-      {id:'updates',label:'updates',icon:'↻'}
+      {id:'statistics',label:'statistics',icon:'▥'},
+      {id:'notifications',label:'notifications',icon:'♧'}
     ]);
     navGroup(t('appGroup'), [
+      {id:'general',label:'general',icon:'⚙'},
+      {id:'audio',label:'audio',icon:'♫'},
+      {id:'integrations',label:'integrations',icon:'⌘'},
+      {id:'proxy',label:'proxy',icon:'◎'},
       {id:'shortcuts',label:'shortcuts',icon:'⌨'},
-      {id:'plugins',label:'plugins',icon:'⊞'},
-      {id:'themes',label:'themes',icon:'◑'},
-      {id:'logs',label:'logs',icon:'▤'},
-      {id:'whatsNew',label:'whatsNew',icon:'✧'}
+      {id:'about',label:'about',icon:'ⓘ'}
+    ]);
+    navGroup(t('interfaceGroup'), [
+      {id:'view',label:'view',icon:'◐'},
+      {id:'player',label:'player',icon:'▷'},
+      {id:'miniPlayer',label:'miniPlayer',icon:'▣'},
+      {id:'overlay',label:'overlay',icon:'▧'},
+      {id:'custom',label:'custom',icon:'◇'},
+      {id:'workshop',label:'workshop',icon:'♧'}
     ]);
 
     sidebar.append(create('div', 'mw-settings-sidebar-footer', 'MASTERPIECE · ' + t('version')));
