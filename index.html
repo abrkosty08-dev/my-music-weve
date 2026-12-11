@@ -1119,9 +1119,24 @@
         .volume-box { display:flex; align-items:center; gap:6px; }
         .volume-slider { width:68px; accent-color:#c8b7ff; cursor:pointer; height:3px; }
         .player-right-slot {
-            display:flex; align-items:center; justify-content:flex-end; gap:9px;
+            display:flex; align-items:center; justify-content:flex-end; gap:12px;
             min-width:0;
         }
+        .player-right-track {
+            display:flex; align-items:center; gap:9px; min-width:0; max-width:210px;
+            margin-right:auto; padding:5px 9px 5px 5px; border-radius:12px;
+            background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.055);
+        }
+        .player-right-cover {
+            width:38px; height:38px; flex:none; display:flex; align-items:center; justify-content:center;
+            overflow:hidden; border-radius:8px; background:#25252b; color:#aaa7b5; font-size:19px;
+        }
+        .player-right-cover img { width:100%; height:100%; object-fit:cover; display:none; }
+        .player-right-cover.has-art img { display:block; }
+        .player-right-cover.has-art .player-right-cover-fallback { display:none; }
+        .player-right-meta { display:flex; flex-direction:column; gap:3px; min-width:0; }
+        .player-right-title { color:#f5f5f7; font-size:11px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .player-right-artist { color:#92929b; font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .player-time {
             font-size:10px; color:#aaa7b5; font-variant-numeric:tabular-nums; white-space:nowrap;
             padding:6px 9px; border-radius:9px; background:rgba(255,255,255,.045);
@@ -1721,6 +1736,13 @@
 </div>
 
             <div class="player-right-slot">
+                <div class="player-right-track" id="player-right-track" aria-live="polite">
+                    <div class="player-right-cover" id="player-right-cover"><img id="player-right-cover-img" alt=""><span class="player-right-cover-fallback">♪</span></div>
+                    <div class="player-right-meta">
+                        <div class="player-right-title" id="player-right-title">Ничего не играет</div>
+                        <div class="player-right-artist" id="player-right-artist">Выбери трек</div>
+                    </div>
+                </div>
                 <button class="p-btn" id="focus-btn" title="Режим фокуса на ДНК">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/>
@@ -3067,16 +3089,41 @@
         }
 
         function updateBottomTrackSlot(item) {
+            var rightTrack = document.getElementById('player-right-track');
+            var rightCover = document.getElementById('player-right-cover');
+            var rightCoverImg = document.getElementById('player-right-cover-img');
+            var rightTitle = document.getElementById('player-right-title');
+            var rightArtist = document.getElementById('player-right-artist');
             if (item) {
                 playerThumb.classList.add('has-song');
                 playerThumb.textContent = '🎵';
-                playerTitle.textContent = item.title;
-                playerArtist.textContent = item.artist;
+                playerTitle.textContent = item.title || 'Без названия';
+                playerArtist.textContent = item.artist || 'Неизвестный исполнитель';
+                if (rightTrack) rightTrack.dataset.trackId = String(item.id || '');
+                if (rightTitle) rightTitle.textContent = item.title || 'Без названия';
+                if (rightArtist) rightArtist.textContent = item.artist || 'Неизвестный исполнитель';
+                var artwork = getMusicArtworkUrl(item);
+                if (rightCoverImg) {
+                    rightCoverImg.src = artwork || '';
+                    rightCoverImg.alt = item.title || 'Обложка трека';
+                }
+                if (rightCover) rightCover.classList.toggle('has-art', !!artwork);
+                requestArtworkForItem(item).then(function () {
+                    if (!rightTrack || rightTrack.dataset.trackId !== String(item.id || '')) return;
+                    var foundArtwork = getMusicArtworkUrl(item);
+                    if (rightCoverImg && foundArtwork) rightCoverImg.src = foundArtwork;
+                    if (rightCover && foundArtwork) rightCover.classList.add('has-art');
+                });
             } else {
                 playerThumb.classList.remove('has-song');
                 playerThumb.textContent = '';
                 playerTitle.textContent = '';
                 playerArtist.textContent = '';
+                if (rightTrack) rightTrack.dataset.trackId = '';
+                if (rightCoverImg) rightCoverImg.removeAttribute('src');
+                if (rightCover) rightCover.classList.remove('has-art');
+                if (rightTitle) rightTitle.textContent = 'Ничего не играет';
+                if (rightArtist) rightArtist.textContent = 'Выбери трек';
             }
         }
 
