@@ -22,7 +22,9 @@
     miniBackground: 'theme',
     miniProgress: 'line',
     miniCover: 'square',
-    miniShape: 'default'
+    miniShape: 'default',
+    viewTheme:'dark', viewPalette:'neutral', viewTransparency:30, viewBlur:10, viewFontStyle:'system', viewFontFace:'system', viewFontSize:16, viewFontWeight:'auto', viewCorners:'medium', showPlatforms:false, windowButtons:'windows', windowScale:100, fullscreenScale:100, tabsPosition:'left', tabsStyle:'default', tabSearch:'top', adaptiveTabs:false, hideInactiveTabs:false,
+    playerStyle:'normal', playerTitleAlign:'left', artistAvatars:true, playerVisualizer:'off', playerSeekStyle:'normal', playerCanvas:false, playerCoverPosition:'left', coverInCover:false
   };
 
   function readSettings() {
@@ -83,6 +85,9 @@
       miniPosition:'Позиция', miniPositionDesc:'У какого края окна находится мини плеер.', miniBackground:'Фон', miniBackgroundDesc:'Чем заполнен мини плеер.', miniProgress:'Прогресс', miniProgressDesc:'Как отображается прогресс воспроизведения.', miniCover:'Обложка', miniCoverDesc:'Форма изображения обложки.', miniShape:'Форма', miniShapeDesc:'Форма самого мини плеера.',
       full:'Полный', rounded:'Закруглённый', hybrid:'Гибрид', bottomRight:'Снизу справа', bottomLeft:'Снизу слева', topRight:'Сверху справа', topLeft:'Сверху слева', themeBackground:'Тема', coverBackground:'Обложка', coverTint:'Цвет обложки', progressLine:'Линия', progressBackground:'Фоном', progressAround:'Вокруг обложки', square:'По умолчанию', round:'Круглая', capsule:'Капсула',
       placeholderTitle:'Раздел подготовлен', placeholderDesc:'Настройки этого раздела будут добавлены отдельно. Остальные параметры MASTERPIECE продолжают работать.',
+      week:'Неделя', month:'Месяц', year:'Год', allTime:'Всё время', minutes:'Минуты', listens:'Прослушивания', artists:'Исполнителей', mostArtist:'Чаще всего', mostTrack:'Чаще всего', withFriends:'С друзьями', friendsEmpty:'Здесь будет общее с друзьями', moreFavorites:'Ещё любимые', noStats:'Статистика начнёт собираться после воспроизведения музыки.',
+      themeMode:'Тема', themeModeDesc:'Тёмный, светлый или как в системе', dark:'Тёмная', light:'Светлая', system:'Системная', color:'Цвет', colorDesc:'Готовые палитры, цвета обложки или своя тема', trackColor:'Под трек', neutral:'Neutral', amoled:'AMOLED', crimson:'Crimson', none:'Нет', transparency:'Прозрачность', transparencyDesc:'Насколько плотные панели над фоном', glassBlur:'Размытие стекла', typography:'Текст', fontStyle:'Шрифт', fontStyleDesc:'Какой шрифт использовать во всём приложении', fontFace:'Гарнитура', fontSize:'Размер шрифта', fontWeight:'Жирность шрифта', shape:'Форма', corners:'Скругление углов', cornersDesc:'Насколько круглые углы панелей, обложек и кнопок', noCorners:'Нет', smallCorners:'Маленькое', mediumCorners:'Среднее', largeCorners:'Большое', showPlatforms:'Показывать площадки', showPlatformsDesc:'Значок сервиса рядом с длительностью трека', windowButtons:'Кнопки окна', windowButtonsDesc:'Стиль кнопок окна приложения', automatic:'Авто', windows:'Windows', macos:'macOS', windowScale:'Масштаб в окне', fullScale:'Масштаб на весь экран', scaleDesc:'Размер всего интерфейса', tabs:'Вкладки', tabsPosition:'Позиция вкладок', tabsPositionDesc:'У какого края окна стоит панель вкладок', tabsStyle:'Стиль вкладок', tabsStyleDesc:'Как выглядит панель вкладок', compact:'Компактный', full:'Полный', rounded:'Круглый', tabSearch:'Поиск', tabSearchDesc:'Как открывается поиск', top:'Сверху', window:'Окном', adaptTabs:'Подстраивать вкладки', hideInactive:'Скрытие элементов',
+      playerStyle:'Стиль плеера', playerStyleDesc:'Как выглядит большой плеер', normal:'Обычный', vinyl:'Пластинка', big:'Большой', titleAlign:'Выравнивание заголовка', titleAlignDesc:'Где в плеере стоят название и исполнитель', left:'Слева', center:'По центру', right:'Справа', artistAvatars:'Аватарки артистов', artistAvatarsDesc:'Круглая обложка рядом с информацией об исполнителе', visualizer:'Визуализатор', visualizerDesc:'Где показывать визуализатор в плеере', off:'Выключено', bars:'Полоса', onCover:'На обложке', nearCover:'Рядом с обложкой', seekType:'Тип ползунка', seekTypeDesc:'Как выглядит полоса времени трека', thin:'Тонкий', thick:'Плавный', canvas:'Канвас', canvasDesc:'Особое оформление обложки, если оно доступно у трека', coverPosition:'Позиция обложки', coverPositionDesc:'С какой стороны плеера стоит обложка', coverInside:'Обложка в обложке', coverInsideDesc:'Маленькая обложка внутри большой',
       version:'Веб-версия · GitHub Pages', supportedInWeb:'Работает в браузере', noLocalServer:'Локальный сервер недоступен в GitHub Pages'
     },
     en: {
@@ -209,6 +214,12 @@
     document.body.dataset.miniProgress = config.miniProgress || 'line';
     document.body.dataset.miniCover = config.miniCover || 'square';
     document.body.dataset.miniShape = config.miniShape || 'default';
+    var systemLight=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches;
+    document.body.classList.toggle('mw-light-theme',config.viewTheme==='light'||(config.viewTheme==='system'&&systemLight));
+    ['viewPalette','viewFontStyle','viewFontFace','viewFontSize','viewFontWeight','viewCorners','windowButtons','windowScale','fullscreenScale','tabsPosition','tabsStyle','tabSearch','playerStyle','playerTitleAlign','playerVisualizer','playerSeekStyle','playerCoverPosition'].forEach(function(k){document.body.dataset[k.replace(/[A-Z]/g,function(m){return '-'+m.toLowerCase();})]=String(config[k]||'');});
+    ['adaptiveTabs','hideInactiveTabs','showPlatforms','artistAvatars','playerCanvas','coverInCover'].forEach(function(k){document.body.dataset[k.replace(/[A-Z]/g,function(m){return '-'+m.toLowerCase();})]=String(!!config[k]);});
+    document.documentElement.style.setProperty('--mw-panel-alpha',String(Math.max(0,Math.min(85,Number(config.viewTransparency)||0))/100));
+    document.documentElement.style.setProperty('--mw-panel-blur',String(Math.max(0,Math.min(30,Number(config.viewBlur)||0))+'px'));
     window.MusicWaveSettingsState = {
       historyEnabled: config.saveHistory,
       autoNext: config.autoNext
@@ -365,6 +376,9 @@
     btn.addEventListener('click', callback);
     return btn;
   }
+  function settingChoices(parent,key,label,description,options,pageId){var group=create('div','mw-settings-segmented');options.forEach(function(item){var b=button(item.label,'mw-settings-segment'+(config[key]===item.value?' is-selected':''),function(){config[key]=item.value;save();applyConfig();log(label);renderPage(pageId);});b.setAttribute('aria-pressed',config[key]===item.value?'true':'false');group.append(b);});row(parent,label,description,group);}
+  function settingRange(parent,key,label,description,min,max,step,suffix){var wrap=create('div','mw-settings-range-wrap'),range=create('input','mw-settings-range'),value=create('span','mw-settings-range-value',String(config[key])+suffix);range.type='range';range.min=min;range.max=max;range.step=step;range.value=config[key];range.addEventListener('input',function(){config[key]=Number(range.value);value.textContent=String(config[key])+suffix;save();applyConfig();});wrap.append(range,value);row(parent,label,description,wrap);}
+  function settingToggle(parent,key,label,description){row(parent,label,description,switchControl(key,config[key],function(){applyConfig();}));}
   function setStatus(message, isError) {
     if (!statusNode) return;
     statusNode.textContent = message;
@@ -390,8 +404,6 @@
 
   function renderPage(pageId) {
     var selectedNavPage = pageId;
-    if (pageId === 'view') pageId = 'appearance';
-    if (pageId === 'player') pageId = 'playback';
     if (pageId === 'workshop') pageId = 'themes';
     if (pageId === 'about') pageId = 'whatsNew';
     activePage = selectedNavPage;
@@ -407,6 +419,21 @@
     content.replaceChildren();
     statusNode = null;
     var page = create('div', 'mw-settings-page');
+
+    if (pageId === 'view') {
+      var s=section(t('themeMode'));
+      settingChoices(s,'viewTheme',t('themeMode'),t('themeModeDesc'),[{value:'dark',label:t('dark')},{value:'light',label:t('light')},{value:'system',label:t('system')}],'view');
+      settingChoices(s,'viewPalette',t('color'),t('colorDesc'),[{value:'track',label:t('trackColor')},{value:'neutral',label:t('neutral')},{value:'amoled',label:t('amoled')},{value:'crimson',label:t('crimson')},{value:'none',label:t('none')}],'view');
+      settingRange(s,'viewTransparency',t('transparency'),t('transparencyDesc'),0,80,5,'%');settingRange(s,'viewBlur',t('glassBlur'),t('glassBlur'),0,30,1,'px');page.append(s);
+      var txt=section(t('typography'));settingChoices(txt,'viewFontStyle',t('fontStyle'),t('fontStyleDesc'),[{value:'system',label:'Система'},{value:'modern',label:'Модерн'},{value:'serif',label:'Засечки'},{value:'mono',label:'Моно'}],'view');settingChoices(txt,'viewFontFace',t('fontFace'),t('fontFace'),[{value:'system',label:'Система'},{value:'inter',label:'Inter'},{value:'arial',label:'Arial'},{value:'segoe',label:'Segoe UI'},{value:'roboto',label:'Roboto'}],'view');settingChoices(txt,'viewFontSize',t('fontSize'),t('scaleDesc'),[{value:12,label:'12'},{value:14,label:'14'},{value:16,label:'16 Auto'},{value:18,label:'18'},{value:20,label:'20'}],'view');settingChoices(txt,'viewFontWeight',t('fontWeight'),t('fontWeight'),[{value:'auto',label:'Авто'},{value:'400',label:'400'},{value:'500',label:'500'},{value:'600',label:'600'},{value:'700',label:'700'}],'view');page.append(txt);
+      var form=section(t('shape'));settingChoices(form,'viewCorners',t('corners'),t('cornersDesc'),[{value:'none',label:t('noCorners')},{value:'small',label:t('smallCorners')},{value:'medium',label:t('mediumCorners')},{value:'large',label:t('largeCorners')}],'view');settingToggle(form,'showPlatforms',t('showPlatforms'),t('showPlatformsDesc'));settingChoices(form,'windowButtons',t('windowButtons'),t('windowButtonsDesc'),[{value:'auto',label:t('automatic')},{value:'windows',label:t('windows')},{value:'macos',label:t('macos')}],'view');settingRange(form,'windowScale',t('windowScale'),t('scaleDesc'),75,125,5,'%');settingRange(form,'fullscreenScale',t('fullScale'),t('scaleDesc'),75,125,5,'%');page.append(form);
+      var tabs=section(t('tabs'));settingChoices(tabs,'tabsPosition',t('tabsPosition'),t('tabsPositionDesc'),[{value:'left',label:'◧'},{value:'top',label:'▱'},{value:'right',label:'◨'},{value:'bottom',label:'▰'}],'view');settingChoices(tabs,'tabsStyle',t('tabsStyle'),t('tabsStyleDesc'),[{value:'default',label:t('automatic')},{value:'compact',label:t('compact')},{value:'full',label:t('full')},{value:'round',label:t('rounded')}],'view');settingChoices(tabs,'tabSearch',t('tabSearch'),t('tabSearchDesc'),[{value:'top',label:t('top')},{value:'window',label:t('window')}],'view');settingToggle(tabs,'adaptiveTabs',t('adaptTabs'),t('adaptTabs'));settingToggle(tabs,'hideInactiveTabs',t('hideInactive'),t('hideInactive'));page.append(tabs);
+    }
+
+    if (pageId === 'player') {
+      var s=section(t('playerStyle'),t('playerStyleDesc'));settingChoices(s,'playerStyle',t('playerStyle'),t('playerStyleDesc'),[{value:'normal',label:t('normal')},{value:'vinyl',label:t('vinyl')},{value:'big',label:t('big')}],'player');settingChoices(s,'playerTitleAlign',t('titleAlign'),t('titleAlignDesc'),[{value:'left',label:t('left')},{value:'center',label:t('center')},{value:'right',label:t('right')}],'player');settingToggle(s,'artistAvatars',t('artistAvatars'),t('artistAvatarsDesc'));settingChoices(s,'playerVisualizer',t('visualizer'),t('visualizerDesc'),[{value:'off',label:t('off')},{value:'bars',label:t('bars')},{value:'cover',label:t('onCover')},{value:'near',label:t('nearCover')}],'player');settingChoices(s,'playerSeekStyle',t('seekType'),t('seekTypeDesc'),[{value:'normal',label:t('normal')},{value:'thin',label:t('thin')},{value:'thick',label:t('thick')}],'player');page.append(s);
+      var cover=section(t('cover'));settingToggle(cover,'playerCanvas',t('canvas'),t('canvasDesc'));settingChoices(cover,'playerCoverPosition',t('coverPosition'),t('coverPositionDesc'),[{value:'left',label:t('left')},{value:'right',label:t('right')}],'player');settingToggle(cover,'coverInCover',t('coverInside'),t('coverInsideDesc'));page.append(cover);
+    }
 
     if (pageId === 'appearance') {
       var s = section(t('appearanceSection'));
@@ -492,7 +519,27 @@
       page.append(statusNode);
     }
 
-    if (['statistics','notifications','proxy','overlay','custom'].indexOf(pageId) !== -1) {
+    if (pageId === 'statistics') {
+      var key='mwPlaybackStatsV1',data={days:{},tracks:{}};try{data=JSON.parse(localStorage.getItem(key)||'{"days":{},"tracks":{}}');}catch(error){}data.days=data.days||{};data.tracks=data.tracks||{};
+      var range='week',metric='minutes',period=create('div','mw-stats-periods'),chart=create('div','mw-stats-chart-card'),summary=create('div','mw-stats-summary'),rankings=create('div','mw-stats-rankings'),friends=create('div','mw-stats-friends'),favorites=create('div','mw-stats-favorites');
+      function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+      function draw(){period.replaceChildren();[['week',t('week')],['month',t('month')],['year',t('year')],['all',t('allTime')]].forEach(function(p){period.append(button(p[1],'mw-stats-period'+(range===p[0]?' is-active':''),function(){range=p[0];draw();}));});
+        var count=range==='week'?7:range==='month'?30:range==='year'?365:3650,days=[],today=new Date();for(var i=count-1;i>=0;i--){var d=new Date(today.getFullYear(),today.getMonth(),today.getDate()-i),v=data.days[dateKey(d)]||{};days.push({date:d,key:dateKey(d),seconds:Number(v.seconds)||0,plays:Number(v.plays)||0});}
+        var seconds=days.reduce(function(a,b){return a+b.seconds;},0),plays=days.reduce(function(a,b){return a+b.plays;},0),display=metric==='minutes'?Math.round(seconds/60):plays,chartItems=days;
+        if(range==='month'){chartItems=[];for(var w=0;w<5;w++){var part=days.slice(w*6,w===4?30:(w+1)*6);chartItems.push({label:'Нед '+(w+1),seconds:part.reduce(function(a,d){return a+d.seconds;},0),plays:part.reduce(function(a,d){return a+d.plays;},0)});}}
+        if(range==='year'||range==='all'){chartItems=[];for(var m=11;m>=0;m--){var md=new Date();md.setDate(1);md.setMonth(md.getMonth()-m);var prefix=md.getFullYear()+'-'+String(md.getMonth()+1).padStart(2,'0'),part=days.filter(function(d){return d.key.indexOf(prefix)===0;});chartItems.push({label:md.toLocaleDateString(undefined,{month:'short'}),seconds:part.reduce(function(a,d){return a+d.seconds;},0),plays:part.reduce(function(a,d){return a+d.plays;},0)});}}
+        chart.replaceChildren();var head=create('div','mw-stats-chart-head'),big=create('div','mw-stats-big-value',String(display));big.append(create('span','mw-stats-unit',metric==='minutes'?'мин':t('listens')));head.append(big);var tabs=create('div','mw-stats-metric-tabs');[['minutes',t('minutes')],['plays',t('listens')]].forEach(function(p){tabs.append(button(p[1],'mw-stats-metric'+(metric===p[0]?' is-active':''),function(){metric=p[0];draw();}));});head.append(tabs);chart.append(head);chart.append(create('div','mw-stats-date',range==='week'?days[0].date.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' — '+days[6].date.toLocaleDateString(undefined,{day:'numeric',month:'short'}):range==='month'?'Последние 30 дней':range==='year'?'Последние 12 месяцев':'За всё время'));
+        var bars=create('div','mw-stats-bars'),max=1;chartItems.forEach(function(d){max=Math.max(max,metric==='minutes'?Math.round(d.seconds/60):d.plays);});chartItems.forEach(function(d){var n=metric==='minutes'?Math.round(d.seconds/60):d.plays,col=create('div','mw-stats-bar-column'),bar=create('div','mw-stats-bar');bar.style.height=Math.max(n?8:2,Math.round(n/max*100))+'%';if(!n)bar.classList.add('is-empty');col.append(bar,create('span','mw-stats-bar-label',d.label||d.date.toLocaleDateString(undefined,{weekday:'short'})));bars.append(col);});chart.append(bars);
+        summary.replaceChildren();[[Math.round(seconds/60),t('minutes')],[plays,t('listens')],[Object.keys(data.tracks).length,t('artists')]].forEach(function(p){var item=create('div','mw-stats-summary-item');item.append(create('strong','',String(p[0])),create('span','',p[1]));summary.append(item);});
+        var tracks=Object.keys(data.tracks).map(function(k){var x=data.tracks[k];return{key:k,title:x.title||'Без названия',artist:x.artist||'Неизвестный исполнитель',plays:Number(x.plays)||0,seconds:Number(x.seconds)||0};}),history=[];try{history=JSON.parse(localStorage.getItem('myListenedHistory')||'[]');}catch(error){}history.forEach(function(x){var title=String(x.title||'Без названия'),artist=String(x.artist||'Неизвестный исполнитель'),k=(artist+'|'+title).toLowerCase();if(!tracks.some(function(z){return z.key===k;}))tracks.push({key:k,title:title,artist:artist,plays:0,seconds:0});});tracks.sort(function(a,b){return b.plays-a.plays||b.seconds-a.seconds;});
+        var artistMap={};tracks.forEach(function(x){if(!artistMap[x.artist])artistMap[x.artist]={name:x.artist,plays:0};artistMap[x.artist].plays+=x.plays;});var topArtists=Object.keys(artistMap).map(function(k){return artistMap[k];}).sort(function(a,b){return b.plays-a.plays;});
+        rankings.replaceChildren();function card(label,name,meta){var c=create('div','mw-stats-rank-card');c.append(create('div','mw-stats-rank-label',label));var line=create('div','mw-stats-rank-content');line.append(create('span','mw-stats-avatar',String(name||'—').slice(0,1).toUpperCase()));var cp=create('div','mw-stats-rank-copy');cp.append(create('strong','',name||'—'),create('span','',meta));line.append(cp);c.append(line);return c;}rankings.append(card(t('mostArtist'),topArtists[0]&&topArtists[0].name,topArtists[0]?topArtists[0].plays+' прослуш.':'—'),card(t('mostTrack'),tracks[0]&&tracks[0].title,tracks[0]?tracks[0].artist+' · '+tracks[0].plays:'—'));
+        favorites.replaceChildren(create('div','mw-stats-section-label',t('moreFavorites')));var grid=create('div','mw-stats-fav-grid');tracks.slice(0,6).forEach(function(x){var item=create('div','mw-stats-fav-item'),av=create('span','mw-stats-avatar',x.artist.slice(0,1).toUpperCase()),cp=create('div','mw-stats-fav-copy');cp.append(create('strong','',x.artist),create('span','',x.title));item.append(av,cp);grid.append(item);});if(!tracks.length)grid.append(create('div','mw-stats-empty',t('noStats')));favorites.append(grid);friends.replaceChildren(create('strong','',t('withFriends')),create('div','mw-stats-friends-empty',t('friendsEmpty')));
+      }
+      page.append(period,chart,summary,rankings,friends,favorites);draw();
+    }
+
+    if (['notifications','proxy','overlay','custom'].indexOf(pageId) !== -1) {
       var s = section(t(pageId), t('placeholderDesc'));
       s.append(create('div', 'mw-settings-note', t('placeholderTitle')));
       page.append(s);
@@ -812,11 +859,14 @@
     }
   });
 
+  function installPlaybackStatsRecorder(){var el=document.getElementById('audio-player');if(!el||el.dataset.statsRecorder==='ready')return;el.dataset.statsRecorder='ready';var key='mwPlaybackStatsV1',db={days:{},tracks:{}};try{db=JSON.parse(localStorage.getItem(key)||'{"days":{},"tracks":{}}');}catch(e){}db.days=db.days||{};db.tracks=db.tracks||{};var last=null,lastKey='';function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}function info(){var title=(document.getElementById('player-title')||{}).textContent||'',artist=(document.getElementById('player-artist')||{}).textContent||'';title=title.trim();artist=artist.trim();return title?{title:title,artist:artist,key:(artist+'|'+title).toLowerCase()}:null;}function save(){try{localStorage.setItem(key,JSON.stringify(db));}catch(e){}}function day(){var k=today();return db.days[k]||(db.days[k]={seconds:0,plays:0});}function track(x){return db.tracks[x.key]||(db.tracks[x.key]={title:x.title,artist:x.artist,seconds:0,plays:0});}el.addEventListener('play',function(){var x=info();if(!x)return;lastKey=x.key;last=Number(el.currentTime)||0;if(last<3){day().plays++;track(x).plays++;}save();});el.addEventListener('timeupdate',function(){if(el.paused)return;var x=info();if(!x)return;var now=Number(el.currentTime)||0;if(lastKey!==x.key){lastKey=x.key;last=now;return;}if(last!==null){var delta=now-last;if(delta>0&&delta<=8){day().seconds+=delta;track(x).seconds+=delta;save();}}last=now;});['pause','seeking','seeked','ended'].forEach(function(e){el.addEventListener(e,function(){last=null;});});}
+
   window.MusicWaveSettingsState = {
     historyEnabled: config.saveHistory,
     autoNext: config.autoNext
   };
   applyConfig();
   buildShell();
+  installPlaybackStatsRecorder();
   window.MusicWaveSettings = { open: open, close: close };
 })();
