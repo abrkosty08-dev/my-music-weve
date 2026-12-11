@@ -1115,3 +1115,28 @@ body.mw-light-theme .wave-popover,
 body[data-theme="light"] .wave-popover {
   background-color: #f5f8f9;
 }
+
+
+/* Mini player settings — live styling for the existing MASTERPIECE player */
+.mw-mini-choice-group { display:flex; flex-wrap:wrap; gap:7px; justify-content:flex-end; }
+.mw-mini-choice { min-height:32px; padding:7px 12px; border:1px solid #25252b; border-radius:999px; background:#151518; color:#aaaab1; font:inherit; font-size:11px; cursor:pointer; }
+.mw-mini-choice:hover { background:#222228; color:#fff; }
+.mw-mini-choice.is-selected { background:#f4f4f5; border-color:#f4f4f5; color:#171719; }
+.mw-mini-preview-wrap { padding:8px 0 16px; }
+.mw-mini-preview { position:relative; width:min(100%,390px); height:66px; display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:17px; background:#19191c; overflow:hidden; }
+.mw-mini-preview-art { width:38px; height:38px; flex:none; border-radius:8px; background:linear-gradient(135deg,#777,#303036 55%,#a5a5a5); }
+.mw-mini-preview-copy { display:grid; gap:6px; width:95px; }
+.mw-mini-preview-copy i { height:6px; border-radius:9px; background:#55555b; }
+.mw-mini-preview-copy i:last-child { width:65%; }
+.mw-mini-preview-dots { margin-left:auto; color:#777; letter-spacing:4px; }
+.mw-mini-preview-progress { position:absolute; bottom:8px; left:14px; right:14px; height:2px; border-radius:4px; background:#555; }
+body[data-mini-style="rounded"] .bottom-player { border-radius:999px; }
+body[data-mini-style="hybrid"] .bottom-player { border-radius:28px 28px 12px 12px; }
+body[data-mini-cover="round"] .bottom-player .player-thumb { border-radius:50% !important; }
+body[data-mini-shape="capsule"] .bottom-player { border-radius:999px !important; }
+body[data-mini-background="cover"] .bottom-player { background:linear-gradient(110deg,rgba(28,28,34,.86),rgba(12,12,16,.96)); }
+body[data-mini-background="cover-tint"] .bottom-player { background:linear-gradient(120deg,rgba(105,92,130,.40),rgba(20,20,25,.96)); }
+body[data-mini-progress="background"] .bottom-player .player-seek-wrap { height:100%; left:0; right:0; top:0; bottom:0; border-radius:inherit; background:rgba(255,255,255,.055); pointer-events:none; }
+body[data-mini-progress="background"] .bottom-player .player-seek-fill { background:rgba(255,255,255,.12); box-shadow:none; }
+body[data-mini-progress="around"] .bottom-player .player-seek-wrap { height:3px; left:16px; right:16px; bottom:5px; }
+@media (max-width:760px) { .mw-mini-choice-group { justify-content:flex-start; } }
