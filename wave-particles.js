@@ -27,9 +27,9 @@
 
   function readWaveConfig() {
     try {
-      var value = JSON.parse(localStorage.getItem('myWaveConfig') || '{}');
+      var value = window.MWStorage ? window.MWStorage.getJSON('myWaveConfig', {}) : JSON.parse(localStorage.getItem('myWaveConfig') || '{}');
       return {
-        speed: Math.max(0.25, Math.min(3, Number(value.speed) || 1)),
+        speed: Math.max(0.2, Math.min(3, Number(value.speed) || 1)),
         color: /^#[0-9a-f]{6}$/i.test(value.color || '') ? value.color : '#ffffff'
       };
     } catch (error) {
@@ -62,6 +62,8 @@
     canvas.style.height = height + 'px';
     canvas.style.flex = 'none';
     canvas.style.margin = '0';
+    canvas.style.pointerEvents = 'none';
+    canvas.style.zIndex = '0';
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -107,6 +109,7 @@
   }
 
   function draw(timestamp) {
+    rafId = 0;
     if (!enabled || document.hidden) {
       rafId = 0;
       return;
