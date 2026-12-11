@@ -533,7 +533,7 @@
             var serverButton = managerOverlay.querySelector('.mw-plugin-server-connect');
             serverButton.addEventListener('click', async function () {
                 var defaultApiBase = /(^|\.)vercel\.app$/i.test(window.location.hostname) ? window.location.origin : '';
-                var value = window.prompt(pt('serverPrompt'), defaultApiBase || localStorage.getItem('mw_api_base_url') || '');
+                var value = window.prompt(pt('serverPrompt'), defaultApiBase || window.MWStorage.getText('mw_api_base_url', ''));
                 if (value === null) return;
                 value = value.trim().replace(/\/$/, '');
                 if (!/^https?:\/\//i.test(value)) { setStatus(pt('serverFailed') + ' Invalid URL.', true); return; }

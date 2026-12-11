@@ -27,7 +27,7 @@
 
   function readWaveConfig() {
     try {
-      var value = JSON.parse(localStorage.getItem('myWaveConfig') || '{}');
+      var value = window.MWStorage ? window.MWStorage.getJSON('myWaveConfig', {}) : JSON.parse(localStorage.getItem('myWaveConfig') || '{}');
       var savedRadius = Number(value.repelRadius);
       return {
         speed: Math.max(0.2, Math.min(3, Number(value.speed) || 1)),
@@ -120,7 +120,6 @@
     lastFrame = timestamp;
 
     ctx.clearRect(0, 0, width, height);
-    wave = readWaveConfig();
     var rgb = colorChannels(wave.color);
     var motion = reducedMotion ? 0 : wave.speed;
 
@@ -243,7 +242,7 @@
   resize();
   var saved = false;
   try {
-    var settings = JSON.parse(localStorage.getItem('musicWaveServiceSettings') || '{}');
+    var settings = window.MWStorage ? window.MWStorage.getJSON('musicWaveServiceSettings', {}) : JSON.parse(localStorage.getItem('musicWaveServiceSettings') || '{}');
     saved = settings.waveParticles === true;
   } catch (error) {}
   setEnabled(saved);
