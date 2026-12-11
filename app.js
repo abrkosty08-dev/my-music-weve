@@ -1,13 +1,15 @@
-/* MASTERPIECE storage adapter — tolerates malformed, blocked, or full browser storage. */
+/* MASTERPIECE storage adapter — tolerates corrupt, blocked, or full browser storage. */
 window.MWStorage = window.MWStorage || (function () {
     'use strict';
     var warnedKeys = Object.create(null);
     function getText(key, fallback) {
         try {
-            var storage = window.localStorage;
+            var storage = window['localStorage'];
             var value = storage.getItem(String(key));
             return value === null ? (fallback === undefined ? null : fallback) : value;
-        } catch (error) { return fallback === undefined ? null : fallback; }
+        } catch (error) {
+            return fallback === undefined ? null : fallback;
+        }
     }
     function getJSON(key, fallback) {
         var raw = getText(key, null);
@@ -16,7 +18,7 @@ window.MWStorage = window.MWStorage || (function () {
     }
     function setText(key, value) {
         try {
-            var storage = window.localStorage;
+            var storage = window['localStorage'];
             storage.setItem(String(key), String(value));
             return true;
         } catch (error) {
@@ -28,7 +30,7 @@ window.MWStorage = window.MWStorage || (function () {
         }
     }
     function remove(key) {
-        try { var storage = window.localStorage; storage.removeItem(String(key)); return true; }
+        try { var storage = window['localStorage']; storage.removeItem(String(key)); return true; }
         catch (error) { return false; }
     }
     return { getText:getText, getJSON:getJSON, setText:setText, remove:remove };
@@ -200,8 +202,10 @@ window.MWStorage = window.MWStorage || (function () {
 
         let savedItems = window.MWStorage.getJSON('mySavedMusic', []);
         if (!Array.isArray(savedItems)) savedItems = [];
+        savedItems = savedItems.filter(item => item && typeof item === 'object' && item.id);
         let listenedHistory = window.MWStorage.getJSON('myListenedHistory', []);
         if (!Array.isArray(listenedHistory)) listenedHistory = [];
+        listenedHistory = listenedHistory.filter(item => item && typeof item === 'object' && item.id);
         let artworkLookupCache = window.MWStorage.getJSON('mwArtworkLookupCache', {});
         if (!artworkLookupCache || typeof artworkLookupCache !== 'object' || Array.isArray(artworkLookupCache)) artworkLookupCache = {};
         let artworkLookupPending = new Set();
@@ -482,7 +486,7 @@ window.MWStorage = window.MWStorage || (function () {
 
         function artworkSearchBase() {
             if (/(^|\.)vercel\.app$/i.test(window.location.hostname)) return window.location.origin;
-            return (window.MWStorage.getText('mw_api_base_url', '') || '').replace(/\/$/, '');
+            return (window.MWStorage.getText('mw_api_base_url') || '').replace(/\/$/, '');
         }
 
         function normalizeArtworkText(value) {
@@ -663,7 +667,7 @@ window.MWStorage = window.MWStorage || (function () {
             try {
                 var base = /(^|\.)vercel\.app$/i.test(window.location.hostname)
                     ? window.location.origin
-                    : (window.MWStorage.getText('mw_api_base_url', '') || '').replace(/\/$/, '');
+                    : (window.MWStorage.getText('mw_api_base_url') || '').replace(/\/$/, '');
                 if (!base) throw new Error('MASTERPIECE API is not connected.');
                 var response = await fetch(base + '/api/deezer/artist?id=' + encodeURIComponent(artist.id));
                 var data = await response.json();
@@ -746,7 +750,7 @@ window.MWStorage = window.MWStorage || (function () {
             try {
                 var base = /(^|\.)vercel\.app$/i.test(window.location.hostname)
                     ? window.location.origin
-                    : (window.MWStorage.getText('mw_api_base_url', '') || '').replace(/\/$/, '');
+                    : (window.MWStorage.getText('mw_api_base_url') || '').replace(/\/$/, '');
                 if (!base) throw new Error('MASTERPIECE API is not connected.');
                 var response = await fetch(base + '/api/deezer/album?id=' + encodeURIComponent(album.id));
                 var data = await response.json();
@@ -884,7 +888,7 @@ window.MWStorage = window.MWStorage || (function () {
         async function requestRemoteSearch(query) {
             var base = /(^|\.)vercel\.app$/i.test(window.location.hostname)
                 ? window.location.origin
-                : (window.MWStorage.getText('mw_api_base_url', '') || '').replace(/\/$/, '');
+                : (window.MWStorage.getText('mw_api_base_url') || '').replace(/\/$/, '');
             if (!base) return;
 
             if (remoteSearchController) remoteSearchController.abort();
@@ -1062,6 +1066,9 @@ window.MWStorage = window.MWStorage || (function () {
             });
 
             window.MWStorage.setText('myWaveConfig', JSON.stringify(waveConfig));
+            window.dispatchEvent(new CustomEvent('musicwave:waveconfigchange', {
+                detail: { speed: waveConfig.speed, color: waveConfig.color, repelRadius: waveConfig.repelRadius }
+            }));
         }
 
         document.querySelectorAll('#wave-swatches .swatch-btn').forEach(btn => {
@@ -1432,7 +1439,7 @@ window.MWStorage = window.MWStorage || (function () {
             }
             var isDeezerItem = item.source === 'deezer' || String(item.id || '').startsWith('deezer-track-') ||
                 (deezerId && /^[0-9]+$/.test(String(deezerId)));
-            // Reuse local blob URLs only. Remote previews can expire, so refresh them on replay.
+            // Reuse local Blob URLs only; provider preview URLs may expire between plays.
             if (sessionUrls[item.id] && !isDeezerItem) return sessionUrls[item.id];
 
             // Restore uploaded local tracks from IndexedDB after a page reload.
@@ -1450,7 +1457,7 @@ window.MWStorage = window.MWStorage || (function () {
             if (deezerId && /^[0-9]+$/.test(String(deezerId))) {
                 var apiBase = /(^|\.)vercel\.app$/i.test(window.location.hostname)
                     ? window.location.origin
-                    : (window.MWStorage.getText('mw_api_base_url', '') || '').replace(/\/$/, '');
+                    : (window.MWStorage.getText('mw_api_base_url') || '').replace(/\/$/, '');
                 if (apiBase) {
                     var searchText = [item.title || '', item.artist || ''].join(' ').trim().slice(0, 150);
                     var response = await fetch(apiBase + '/api/deezer/search?q=' + encodeURIComponent(searchText), {
@@ -2053,7 +2060,8 @@ focusBtn.addEventListener('click', () => {
         }, { passive: true });
         document.querySelector('.main-area').addEventListener('scroll', updateCanvasRect, { passive: true });
         document.addEventListener('visibilitychange', function () {
-            if (document.hidden) stopDNAAnimation(); else startDNAAnimation();
+            if (document.hidden) stopDNAAnimation();
+            else startDNAAnimation();
         });
         if ('MutationObserver' in window) {
             var dnaVisibilityObserver = new MutationObserver(function () {

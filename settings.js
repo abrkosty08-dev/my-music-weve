@@ -4,6 +4,9 @@
   function storageReadText(key, fallback) {
     return window.MWStorage ? window.MWStorage.getText(key, fallback) : (fallback === undefined ? null : fallback);
   }
+  function storageReadJSON(key, fallback) {
+    return window.MWStorage ? window.MWStorage.getJSON(key, fallback) : fallback;
+  }
   function storageWriteText(key, value) {
     return window.MWStorage ? window.MWStorage.setText(key, value) : false;
   }
@@ -16,7 +19,7 @@
     headerStyle: 'auto',
     showDNA: true,
     waveParticles: false,
-    language: storageReadText('myMusicLang') || 'ru',
+    language: storageReadText('myMusicLang', 'ru') || 'ru',
     saveHistory: true,
     autoNext: true,
     shuffle: false,
@@ -36,7 +39,8 @@
 
   function readSettings() {
     try {
-      var stored = JSON.parse(storageReadText(settingsKey) || '{}');
+      var stored = storageReadJSON(settingsKey, {});
+      if (!stored || typeof stored !== 'object' || Array.isArray(stored)) stored = {};
       return Object.assign({}, defaults, stored);
     } catch (error) {
       return Object.assign({}, defaults);
@@ -201,8 +205,8 @@
     };
   }
   function readLogs() {
-    try { return JSON.parse(storageReadText('musicWaveSettingsLogs') || '[]'); }
-    catch (error) { return []; }
+    var stored = storageReadJSON('musicWaveSettingsLogs', []);
+    return Array.isArray(stored) ? stored : [];
   }
   function log(message) {
     logs.unshift({ time: new Date().toLocaleTimeString(), message: message });
@@ -535,7 +539,10 @@
     }
 
     if (pageId === 'statistics') {
-      var key='mwPlaybackStatsV1',data={days:{},tracks:{}};try{data=JSON.parse(storageReadText(key)||'{"days":{},"tracks":{}}');}catch(error){}data.days=data.days||{};data.tracks=data.tracks||{};
+      var key='mwPlaybackStatsV1',data=storageReadJSON(key,{days:{},tracks:{}});
+      if(!data||typeof data!=='object'||Array.isArray(data))data={days:{},tracks:{}};
+      if(!data.days||typeof data.days!=='object'||Array.isArray(data.days))data.days={};
+      if(!data.tracks||typeof data.tracks!=='object'||Array.isArray(data.tracks))data.tracks={};
       var range='week',metric='minutes',period=create('div','mw-stats-periods'),chart=create('div','mw-stats-chart-card'),summary=create('div','mw-stats-summary'),rankings=create('div','mw-stats-rankings'),friends=create('div','mw-stats-friends'),favorites=create('div','mw-stats-favorites');
       function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
       function draw(){period.replaceChildren();[['week',t('week')],['month',t('month')],['year',t('year')],['all',t('allTime')]].forEach(function(p){period.append(button(p[1],'mw-stats-period'+(range===p[0]?' is-active':''),function(){range=p[0];draw();}));});
@@ -549,7 +556,7 @@
         var bars=create('div','mw-stats-bars'),max=1;chartItems.forEach(function(d){max=Math.max(max,metric==='minutes'?Math.round(d.seconds/60):d.plays);});chartItems.forEach(function(d){var n=metric==='minutes'?Math.round(d.seconds/60):d.plays,col=create('div','mw-stats-bar-column'),bar=create('div','mw-stats-bar');bar.style.height=Math.max(n?8:2,Math.round(n/max*100))+'%';if(!n)bar.classList.add('is-empty');col.append(bar,create('span','mw-stats-bar-label',d.label||d.date.toLocaleDateString(undefined,{weekday:'short'})));bars.append(col);});chart.append(bars);
         var uniqueArtists={};Object.keys(data.tracks).forEach(function(k){var name=(data.tracks[k]||{}).artist;if(name)uniqueArtists[String(name).toLowerCase()]=true;});
         summary.replaceChildren();[[Math.round(seconds/60),t('minutes')],[plays,t('listens')],[Object.keys(uniqueArtists).length,t('artists')]].forEach(function(p){var item=create('div','mw-stats-summary-item');item.append(create('strong','',String(p[0])),create('span','',p[1]));summary.append(item);});
-        var tracks=Object.keys(data.tracks).map(function(k){var x=data.tracks[k];return{key:k,title:x.title||'Без названия',artist:x.artist||'Неизвестный исполнитель',plays:Number(x.plays)||0,seconds:Number(x.seconds)||0};}),history=[];try{history=JSON.parse(storageReadText('myListenedHistory')||'[]');}catch(error){}history.forEach(function(x){var title=String(x.title||'Без названия'),artist=String(x.artist||'Неизвестный исполнитель'),k=(artist+'|'+title).toLowerCase();if(!tracks.some(function(z){return z.key===k;}))tracks.push({key:k,title:title,artist:artist,plays:0,seconds:0});});tracks.sort(function(a,b){return b.plays-a.plays||b.seconds-a.seconds;});
+        var tracks=Object.keys(data.tracks).map(function(k){var x=data.tracks[k];return{key:k,title:x.title||'Без названия',artist:x.artist||'Неизвестный исполнитель',plays:Number(x.plays)||0,seconds:Number(x.seconds)||0};}),history=[];try{history=storageReadJSON('myListenedHistory',[]);if(!Array.isArray(history))history=[];}catch(error){}history.forEach(function(x){var title=String(x.title||'Без названия'),artist=String(x.artist||'Неизвестный исполнитель'),k=(artist+'|'+title).toLowerCase();if(!tracks.some(function(z){return z.key===k;}))tracks.push({key:k,title:title,artist:artist,plays:0,seconds:0});});tracks.sort(function(a,b){return b.plays-a.plays||b.seconds-a.seconds;});
         var artistMap={};tracks.forEach(function(x){if(!artistMap[x.artist])artistMap[x.artist]={name:x.artist,plays:0};artistMap[x.artist].plays+=x.plays;});var topArtists=Object.keys(artistMap).map(function(k){return artistMap[k];}).sort(function(a,b){return b.plays-a.plays;});
         rankings.replaceChildren();function card(label,name,meta){var c=create('div','mw-stats-rank-card');c.append(create('div','mw-stats-rank-label',label));var line=create('div','mw-stats-rank-content');line.append(create('span','mw-stats-avatar',String(name||'—').slice(0,1).toUpperCase()));var cp=create('div','mw-stats-rank-copy');cp.append(create('strong','',name||'—'),create('span','',meta));line.append(cp);c.append(line);return c;}rankings.append(card(t('mostArtist'),topArtists[0]&&topArtists[0].name,topArtists[0]?topArtists[0].plays+' прослуш.':'—'),card(t('mostTrack'),tracks[0]&&tracks[0].title,tracks[0]?tracks[0].artist+' · '+tracks[0].plays:'—'));
         favorites.replaceChildren(create('div','mw-stats-section-label',t('moreFavorites')));var grid=create('div','mw-stats-fav-grid');tracks.slice(0,6).forEach(function(x){var item=create('div','mw-stats-fav-item'),av=create('span','mw-stats-avatar',x.artist.slice(0,1).toUpperCase()),cp=create('div','mw-stats-fav-copy');cp.append(create('strong','',x.artist),create('span','',x.title));item.append(av,cp);grid.append(item);});if(!tracks.length)grid.append(create('div','mw-stats-empty',t('noStats')));favorites.append(grid);friends.replaceChildren(create('strong','',t('withFriends')),create('div','mw-stats-friends-empty',t('friendsEmpty')));
@@ -880,7 +887,10 @@
     }
   });
 
-  function installPlaybackStatsRecorder(){var el=document.getElementById('audio-player');if(!el||el.dataset.statsRecorder==='ready')return;el.dataset.statsRecorder='ready';var key='mwPlaybackStatsV1',db={days:{},tracks:{}};try{db=JSON.parse(storageReadText(key)||'{"days":{},"tracks":{}}');}catch(e){}db.days=db.days||{};db.tracks=db.tracks||{};var last=null,lastKey='';function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}function info(){var title=(document.getElementById('player-title')||{}).textContent||'',artist=(document.getElementById('player-artist')||{}).textContent||'';title=title.trim();artist=artist.trim();return title?{title:title,artist:artist,key:(artist+'|'+title).toLowerCase()}:null;}function save(){try{storageWriteText(key,JSON.stringify(db));}catch(e){}}function day(){var k=today();return db.days[k]||(db.days[k]={seconds:0,plays:0});}function track(x){return db.tracks[x.key]||(db.tracks[x.key]={title:x.title,artist:x.artist,seconds:0,plays:0});}el.addEventListener('play',function(){var x=info();if(!x)return;var isNewTrack=lastKey!==x.key;lastKey=x.key;last=Number(el.currentTime)||0;if(isNewTrack){day().plays++;track(x).plays++;}save();});el.addEventListener('timeupdate',function(){if(el.paused)return;var x=info();if(!x)return;var now=Number(el.currentTime)||0;if(lastKey!==x.key){lastKey=x.key;last=now;return;}if(last!==null){var delta=now-last;if(delta>0&&delta<=8){day().seconds+=delta;track(x).seconds+=delta;save();}}last=now;});['pause','seeking','seeked','ended'].forEach(function(e){el.addEventListener(e,function(){last=null;if(e==='ended')lastKey='';});});}
+  function installPlaybackStatsRecorder(){var el=document.getElementById('audio-player');if(!el||el.dataset.statsRecorder==='ready')return;el.dataset.statsRecorder='ready';var key='mwPlaybackStatsV1',db=storageReadJSON(key,{days:{},tracks:{}});
+      if(!db||typeof db!=='object'||Array.isArray(db))db={days:{},tracks:{}};
+      if(!db.days||typeof db.days!=='object'||Array.isArray(db.days))db.days={};
+      if(!db.tracks||typeof db.tracks!=='object'||Array.isArray(db.tracks))db.tracks={};var last=null,lastKey='';function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}function info(){var title=(document.getElementById('player-title')||{}).textContent||'',artist=(document.getElementById('player-artist')||{}).textContent||'';title=title.trim();artist=artist.trim();return title?{title:title,artist:artist,key:(artist+'|'+title).toLowerCase()}:null;}function save(){try{storageWriteText(key,JSON.stringify(db));}catch(e){}}function day(){var k=today();return db.days[k]||(db.days[k]={seconds:0,plays:0});}function track(x){return db.tracks[x.key]||(db.tracks[x.key]={title:x.title,artist:x.artist,seconds:0,plays:0});}el.addEventListener('play',function(){var x=info();if(!x)return;var isNewTrack=lastKey!==x.key;lastKey=x.key;last=Number(el.currentTime)||0;if(isNewTrack){day().plays++;track(x).plays++;}save();});el.addEventListener('timeupdate',function(){if(el.paused)return;var x=info();if(!x)return;var now=Number(el.currentTime)||0;if(lastKey!==x.key){lastKey=x.key;last=now;return;}if(last!==null){var delta=now-last;if(delta>0&&delta<=8){day().seconds+=delta;track(x).seconds+=delta;save();}}last=now;});['pause','seeking','seeked','ended'].forEach(function(e){el.addEventListener(e,function(){last=null;if(e==='ended')lastKey='';});});}
 
   window.MusicWaveSettingsState = {
     historyEnabled: config.saveHistory,
