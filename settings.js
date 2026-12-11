@@ -1,6 +1,13 @@
 (function () {
   'use strict';
 
+  function storageReadText(key, fallback) {
+    return window.MWStorage ? window.MWStorage.getText(key, fallback) : (fallback === undefined ? null : fallback);
+  }
+  function storageWriteText(key, value) {
+    return window.MWStorage ? window.MWStorage.setText(key, value) : false;
+  }
+
   var repoUrl = 'https://github.com/abrkosty08-dev/my-music-weve';
   var settingsKey = 'musicWaveServiceSettings';
   var defaults = {
@@ -9,7 +16,7 @@
     headerStyle: 'auto',
     showDNA: true,
     waveParticles: false,
-    language: localStorage.getItem('myMusicLang') || 'ru',
+    language: storageReadText('myMusicLang') || 'ru',
     saveHistory: true,
     autoNext: true,
     shuffle: false,
@@ -29,7 +36,7 @@
 
   function readSettings() {
     try {
-      var stored = JSON.parse(localStorage.getItem(settingsKey) || '{}');
+      var stored = JSON.parse(storageReadText(settingsKey) || '{}');
       return Object.assign({}, defaults, stored);
     } catch (error) {
       return Object.assign({}, defaults);
@@ -61,7 +68,7 @@
       historySection:'История', saveHistory:'Сохранять историю прослушивания', saveHistoryDesc:'Сохраняет локальный список прослушанных треков.',
       clearHistory:'Очистить историю', clearHistoryDesc:'Удаляет сохранённую историю прослушивания с этого устройства.', clear:'Очистить',
       integrationsSection:'Интеграции', nuclearJam:'Nuclear Jam', unavailable:'Недоступно в веб-версии',
-      nuclearJamDesc:'Эта интеграция запускает локальный веб-сервер. GitHub Pages не может запускать фоновые локальные серверы; такая функция возможна только в отдельном desktop-приложении.',
+      nuclearJamDesc:'Эта интеграция запускает локальный веб-сервер. Vercel не может запускать фоновые локальные серверы; такая функция возможна только в отдельном desktop-приложении.',
       pluginSources:'Источники и расширения', pluginSourcesDesc:'Управляй доступными расширениями музыкального сервиса.',
       openPlugins:'Открыть менеджер плагинов',
       playbackSection:'Воспроизведение', autoNext:'Автоматически включать следующий трек', autoNextDesc:'После окончания текущего трека автоматически запускает следующий.',
@@ -69,7 +76,7 @@
       repeat:'Повторять текущий трек', repeatDesc:'После окончания текущий трек начинается заново.',
       volume:'Громкость по умолчанию', volumeDesc:'Уровень громкости музыкального плеера.',
       pluginsSection:'Плагины', pluginsDesc:'Устанавливай, включай и удаляй расширения MASTERPIECE.', updatesSection:'Обновления',
-      updatesDesc:'MASTERPIECE размещён на GitHub Pages. Новые версии публикуются автоматически после обновления репозитория.',
+      updatesDesc:'MASTERPIECE размещён на Vercel. Новые версии публикуются автоматически после обновления репозитория.',
       checkUpdates:'Проверить репозиторий', openRepo:'Открыть GitHub', checking:'Проверяю...', latest:'Последний коммит', updateError:'Не удалось проверить репозиторий. Попробуй позже.',
       shortcutsSection:'Сочетания клавиш', shortcutsEnabled:'Включить сочетания клавиш', shortcutsDesc:'Позволяет управлять плеером с клавиатуры.',
       shortcutPlay:'Воспроизведение / пауза', shortcutSeek:'Перемотка на 5 секунд', shortcutSearch:'Перейти к поиску',
@@ -88,7 +95,7 @@
       week:'Неделя', month:'Месяц', year:'Год', allTime:'Всё время', minutes:'Минуты', listens:'Прослушивания', artists:'Исполнителей', mostArtist:'Чаще всего', mostTrack:'Чаще всего', withFriends:'С друзьями', friendsEmpty:'Здесь будет общее с друзьями', moreFavorites:'Ещё любимые', noStats:'Статистика начнёт собираться после воспроизведения музыки.',
       themeMode:'Тема', themeModeDesc:'Тёмный, светлый или как в системе', dark:'Тёмная', light:'Светлая', system:'Системная', color:'Цвет', colorDesc:'Готовые палитры, цвета обложки или своя тема', trackColor:'Под трек', neutral:'Neutral', amoled:'AMOLED', crimson:'Crimson', none:'Нет', transparency:'Прозрачность', transparencyDesc:'Насколько плотные панели над фоном', glassBlur:'Размытие стекла', typography:'Текст', fontStyle:'Шрифт', fontStyleDesc:'Какой шрифт использовать во всём приложении', fontFace:'Гарнитура', fontSize:'Размер шрифта', fontWeight:'Жирность шрифта', shape:'Форма', corners:'Скругление углов', cornersDesc:'Насколько круглые углы панелей, обложек и кнопок', noCorners:'Нет', smallCorners:'Маленькое', mediumCorners:'Среднее', largeCorners:'Большое', showPlatforms:'Показывать площадки', showPlatformsDesc:'Значок сервиса рядом с длительностью трека', windowButtons:'Кнопки окна', windowButtonsDesc:'Стиль кнопок окна приложения', automatic:'Авто', windows:'Windows', macos:'macOS', windowScale:'Масштаб в окне', fullScale:'Масштаб на весь экран', scaleDesc:'Размер всего интерфейса', tabs:'Вкладки', tabsPosition:'Позиция вкладок', tabsPositionDesc:'У какого края окна стоит панель вкладок', tabsStyle:'Стиль вкладок', tabsStyleDesc:'Как выглядит панель вкладок', compact:'Компактный', full:'Полный', rounded:'Круглый', tabSearch:'Поиск', tabSearchDesc:'Как открывается поиск', top:'Сверху', window:'Окном', adaptTabs:'Подстраивать вкладки', hideInactive:'Скрытие элементов',
       playerStyle:'Стиль плеера', playerStyleDesc:'Как выглядит большой плеер', normal:'Обычный', vinyl:'Пластинка', big:'Большой', titleAlign:'Выравнивание заголовка', titleAlignDesc:'Где в плеере стоят название и исполнитель', left:'Слева', center:'По центру', right:'Справа', artistAvatars:'Аватарки артистов', artistAvatarsDesc:'Круглая обложка рядом с информацией об исполнителе', visualizer:'Визуализатор', visualizerDesc:'Где показывать визуализатор в плеере', off:'Выключено', bars:'Полоса', onCover:'На обложке', nearCover:'Рядом с обложкой', seekType:'Тип ползунка', seekTypeDesc:'Как выглядит полоса времени трека', thin:'Тонкий', thick:'Плавный', canvas:'Канвас', canvasDesc:'Особое оформление обложки, если оно доступно у трека', coverPosition:'Позиция обложки', coverPositionDesc:'С какой стороны плеера стоит обложка', coverInside:'Обложка в обложке', coverInsideDesc:'Маленькая обложка внутри большой',
-      version:'Веб-версия · GitHub Pages', supportedInWeb:'Работает в браузере', noLocalServer:'Локальный сервер недоступен в GitHub Pages'
+      version:'Веб-версия · Vercel', supportedInWeb:'Работает в браузере', noLocalServer:'Локальный сервер недоступен в Vercel'
     },
     en: {
       brand:'SETTINGS', settingsGroup:'Account', appGroup:'Application', interfaceGroup:'Interface',
@@ -106,7 +113,7 @@
       historySection:'History', saveHistory:'Save listening history', saveHistoryDesc:'Stores a local list of tracks you have played.',
       clearHistory:'Clear history', clearHistoryDesc:'Removes the listening history saved on this device.', clear:'Clear',
       integrationsSection:'Integrations', nuclearJam:'Nuclear Jam', unavailable:'Unavailable in the web version',
-      nuclearJamDesc:'This integration starts a local web server. GitHub Pages cannot run local background servers; this feature requires a separate desktop application.',
+      nuclearJamDesc:'This integration starts a local web server. Vercel cannot run local background servers; this feature requires a separate desktop application.',
       pluginSources:'Sources and extensions', pluginSourcesDesc:'Manage the extensions available to the music service.',
       openPlugins:'Open plugin manager',
       playbackSection:'Playback', autoNext:'Automatically play the next track', autoNextDesc:'Starts the next track automatically when the current one ends.',
@@ -114,7 +121,7 @@
       repeat:'Repeat current track', repeatDesc:'Restarts the current track when it ends.',
       volume:'Default volume', volumeDesc:'Playback volume level for the music player.',
       pluginsSection:'Plugins', pluginsDesc:'Install, enable and remove MASTERPIECE extensions.', updatesSection:'Updates',
-      updatesDesc:'MASTERPIECE is hosted on GitHub Pages. New versions are published automatically when the repository is updated.',
+      updatesDesc:'MASTERPIECE is hosted on Vercel. New versions are published automatically when the repository is updated.',
       checkUpdates:'Check repository', openRepo:'Open GitHub', checking:'Checking...', latest:'Latest commit', updateError:'Could not check the repository. Please try again later.',
       shortcutsSection:'Keyboard shortcuts', shortcutsEnabled:'Enable keyboard shortcuts', shortcutsDesc:'Lets you control the player using your keyboard.',
       shortcutPlay:'Play / pause', shortcutSeek:'Seek by 5 seconds', shortcutSearch:'Focus search',
@@ -131,7 +138,7 @@
       full:'Full', rounded:'Rounded', hybrid:'Hybrid', bottomRight:'Bottom right', bottomLeft:'Bottom left', topRight:'Top right', topLeft:'Top left', themeBackground:'Theme', coverBackground:'Cover', coverTint:'Cover tint', progressLine:'Line', progressBackground:'Background', progressAround:'Around cover', square:'Default', round:'Round', capsule:'Capsule',
       week:'Week',month:'Month',year:'Year',allTime:'All time',minutes:'Minutes',listens:'Listens',artists:'Artists',mostArtist:'Top artist',mostTrack:'Top track',withFriends:'With friends',friendsEmpty:'Shared listening with friends will appear here',moreFavorites:'More favorites',noStats:'Statistics will appear after you start playing music.',themeMode:'Theme',themeModeDesc:'Dark, light or follow your system',dark:'Dark',light:'Light',system:'System',color:'Color',colorDesc:'Color palettes and track colors',trackColor:'Track',neutral:'Neutral',amoled:'AMOLED',crimson:'Crimson',none:'None',transparency:'Transparency',transparencyDesc:'Panel opacity over the background',glassBlur:'Glass blur',typography:'Typography',fontStyle:'Font style',fontStyleDesc:'Font family style for the application',fontFace:'Typeface',fontSize:'Font size',fontWeight:'Font weight',shape:'Shape',corners:'Corner radius',cornersDesc:'Roundness of panels, covers and buttons',noCorners:'None',smallCorners:'Small',mediumCorners:'Medium',largeCorners:'Large',showPlatforms:'Show platforms',showPlatformsDesc:'Show a service mark next to track duration',windowButtons:'Window controls',windowButtonsDesc:'A website cannot change browser window controls; this option is saved for a desktop client',automatic:'Auto',windows:'Windows',macos:'macOS',windowScale:'Window scale',fullScale:'Fullscreen scale',scaleDesc:'Overall interface size',tabs:'Tabs',tabsPosition:'Tab position',tabsPositionDesc:'Which edge contains the tab bar',tabsStyle:'Tab style',tabsStyleDesc:'Appearance of the tab bar',compact:'Compact',full:'Full',rounded:'Rounded',tabSearch:'Search',tabSearchDesc:'How search opens',top:'Top',window:'Window',adaptTabs:'Adapt tabs',hideInactive:'Hide inactive elements',playerStyle:'Player style',playerStyleDesc:'Appearance of the main player',normal:'Normal',vinyl:'Vinyl',big:'Large',titleAlign:'Title alignment',titleAlignDesc:'Alignment of the track and artist name',left:'Left',center:'Center',right:'Right',artistAvatars:'Artist avatars',artistAvatarsDesc:'Small round artwork next to artist information',visualizer:'Visualizer',visualizerDesc:'Where to show the player visualizer',off:'Off',bars:'Bars',onCover:'On cover',nearCover:'Near cover',seekType:'Seek bar type',seekTypeDesc:'Appearance of the track progress bar',thin:'Thin',thick:'Smooth',canvas:'Canvas',canvasDesc:'Special cover treatment where artwork is available',coverPosition:'Cover position',coverPositionDesc:'Which side of the player contains the artwork',coverInside:'Cover within cover',coverInsideDesc:'Small artwork inside the large cover',
       placeholderTitle:'Section prepared', placeholderDesc:'Settings for this section will be added separately. Other MASTERPIECE settings continue to work.',
-      version:'Web version · GitHub Pages', supportedInWeb:'Works in browser', noLocalServer:'Local server is unavailable on GitHub Pages'
+      version:'Web version · Vercel', supportedInWeb:'Works in browser', noLocalServer:'Local server is unavailable on Vercel'
     },
     it: {
       brand:'IMPOSTAZIONI', settingsGroup:'Account', appGroup:'Applicazione', interfaceGroup:'Interfaccia',
@@ -149,7 +156,7 @@
       historySection:'Cronologia', saveHistory:'Salva la cronologia di ascolto', saveHistoryDesc:'Salva localmente l’elenco dei brani ascoltati.',
       clearHistory:'Cancella cronologia', clearHistoryDesc:'Rimuove la cronologia salvata su questo dispositivo.', clear:'Cancella',
       integrationsSection:'Integrazioni', nuclearJam:'Nuclear Jam', unavailable:'Non disponibile nella versione web',
-      nuclearJamDesc:'Questa integrazione avvia un server web locale. GitHub Pages non può eseguire server locali in background; questa funzione richiede un’applicazione desktop separata.',
+      nuclearJamDesc:'Questa integrazione avvia un server web locale. Vercel non può eseguire server locali in background; questa funzione richiede un’applicazione desktop separata.',
       pluginSources:'Fonti ed estensioni', pluginSourcesDesc:'Gestisci le estensioni disponibili per il servizio musicale.',
       openPlugins:'Apri il gestore dei plugin',
       playbackSection:'Riproduzione', autoNext:'Riproduci automaticamente il brano successivo', autoNextDesc:'Avvia il brano successivo quando termina quello corrente.',
@@ -157,7 +164,7 @@
       repeat:'Ripeti il brano corrente', repeatDesc:'Riavvia il brano corrente al termine.',
       volume:'Volume predefinito', volumeDesc:'Livello del volume del lettore musicale.',
       pluginsSection:'Plugin', pluginsDesc:'Installa, attiva e rimuovi le estensioni di MASTERPIECE.', updatesSection:'Aggiornamenti',
-      updatesDesc:'MASTERPIECE è ospitato su GitHub Pages. Le nuove versioni vengono pubblicate automaticamente quando il repository viene aggiornato.',
+      updatesDesc:'MASTERPIECE è ospitato su Vercel. Le nuove versioni vengono pubblicate automaticamente quando il repository viene aggiornato.',
       checkUpdates:'Controlla repository', openRepo:'Apri GitHub', checking:'Controllo...', latest:'Ultimo commit', updateError:'Impossibile controllare il repository. Riprova più tardi.',
       shortcutsSection:'Scorciatoie da tastiera', shortcutsEnabled:'Attiva le scorciatoie da tastiera', shortcutsDesc:'Permette di controllare il lettore con la tastiera.',
       shortcutPlay:'Riproduci / pausa', shortcutSeek:'Avanzamento di 5 secondi', shortcutSearch:'Vai alla ricerca',
@@ -174,12 +181,12 @@
       full:'Completo', rounded:'Arrotondato', hybrid:'Ibrido', bottomRight:'In basso a destra', bottomLeft:'In basso a sinistra', topRight:'In alto a destra', topLeft:'In alto a sinistra', themeBackground:'Tema', coverBackground:'Copertina', coverTint:'Colore copertina', progressLine:'Linea', progressBackground:'Sfondo', progressAround:'Intorno alla copertina', square:'Predefinita', round:'Rotonda', capsule:'Capsula',
       week:'Settimana',month:'Mese',year:'Anno',allTime:'Sempre',minutes:'Minuti',listens:'Ascolti',artists:'Artisti',mostArtist:'Artista più ascoltato',mostTrack:'Brano più ascoltato',withFriends:'Con gli amici',friendsEmpty:'Qui apparirà la musica ascoltata in comune con gli amici',moreFavorites:'Altri preferiti',noStats:'Le statistiche inizieranno dopo la riproduzione della musica.',themeMode:'Tema',themeModeDesc:'Scuro, chiaro o come il sistema',dark:'Scuro',light:'Chiaro',system:'Sistema',color:'Colore',colorDesc:'Palette di colori e colori dei brani',trackColor:'Del brano',neutral:'Neutro',amoled:'AMOLED',crimson:'Cremisi',none:'Nessuno',transparency:'Trasparenza',transparencyDesc:'Opacità dei pannelli sullo sfondo',glassBlur:'Sfocatura vetro',typography:'Testo',fontStyle:'Stile carattere',fontStyleDesc:'Stile del carattere usato nell’applicazione',fontFace:'Font',fontSize:'Dimensione carattere',fontWeight:'Spessore carattere',shape:'Forma',corners:'Arrotondamento angoli',cornersDesc:'Quanto sono arrotondati pannelli, copertine e pulsanti',noCorners:'Nessuno',smallCorners:'Piccolo',mediumCorners:'Medio',largeCorners:'Grande',showPlatforms:'Mostra piattaforme',showPlatformsDesc:'Mostra il servizio accanto alla durata del brano',windowButtons:'Controlli finestra',windowButtonsDesc:'Un sito non può modificare i controlli del browser; opzione salvata per l’app desktop',automatic:'Automatico',windows:'Windows',macos:'macOS',windowScale:'Scala finestra',fullScale:'Scala schermo intero',scaleDesc:'Dimensione generale dell’interfaccia',tabs:'Schede',tabsPosition:'Posizione schede',tabsPositionDesc:'Su quale bordo si trova la barra delle schede',tabsStyle:'Stile schede',tabsStyleDesc:'Aspetto della barra delle schede',compact:'Compatto',full:'Completo',rounded:'Arrotondato',tabSearch:'Ricerca',tabSearchDesc:'Come si apre la ricerca',top:'In alto',window:'Finestra',adaptTabs:'Adatta schede',hideInactive:'Nascondi elementi inattivi',playerStyle:'Stile lettore',playerStyleDesc:'Aspetto del lettore principale',normal:'Normale',vinyl:'Vinile',big:'Grande',titleAlign:'Allineamento titolo',titleAlignDesc:'Allineamento del titolo e dell’artista',left:'Sinistra',center:'Centro',right:'Destra',artistAvatars:'Avatar artisti',artistAvatarsDesc:'Immagine rotonda accanto alle informazioni dell’artista',visualizer:'Visualizzatore',visualizerDesc:'Dove mostrare il visualizzatore nel lettore',off:'Disattivato',bars:'Barre',onCover:'Sulla copertina',nearCover:'Vicino alla copertina',seekType:'Tipo barra di avanzamento',seekTypeDesc:'Aspetto della barra di avanzamento del brano',thin:'Sottile',thick:'Morbida',canvas:'Tela',canvasDesc:'Stile speciale della copertina quando disponibile',coverPosition:'Posizione copertina',coverPositionDesc:'Da quale lato del lettore si trova la copertina',coverInside:'Copertina nella copertina',coverInsideDesc:'Piccola copertina dentro quella grande',
       placeholderTitle:'Sezione preparata', placeholderDesc:'Le impostazioni di questa sezione saranno aggiunte separatamente. Le altre impostazioni di MASTERPIECE continuano a funzionare.',
-      version:'Versione web · GitHub Pages', supportedInWeb:'Funziona nel browser', noLocalServer:'Server locale non disponibile su GitHub Pages'
+      version:'Versione web · Vercel', supportedInWeb:'Funziona nel browser', noLocalServer:'Server locale non disponibile su Vercel'
     }
   };
 
   function lang() {
-    var value = localStorage.getItem('myMusicLang') || config.language || 'ru';
+    var value = storageReadText('myMusicLang') || config.language || 'ru';
     return words[value] ? value : 'ru';
   }
   function t(key) {
@@ -187,20 +194,20 @@
     return dictionary[key] || words.ru[key] || key;
   }
   function save() {
-    localStorage.setItem(settingsKey, JSON.stringify(config));
+    storageWriteText(settingsKey, JSON.stringify(config));
     window.MusicWaveSettingsState = {
       historyEnabled: config.saveHistory,
       autoNext: config.autoNext
     };
   }
   function readLogs() {
-    try { return JSON.parse(localStorage.getItem('musicWaveSettingsLogs') || '[]'); }
+    try { return JSON.parse(storageReadText('musicWaveSettingsLogs') || '[]'); }
     catch (error) { return []; }
   }
   function log(message) {
     logs.unshift({ time: new Date().toLocaleTimeString(), message: message });
     logs = logs.slice(0, 60);
-    localStorage.setItem('musicWaveSettingsLogs', JSON.stringify(logs));
+    storageWriteText('musicWaveSettingsLogs', JSON.stringify(logs));
   }
   function applyConfig() {
     document.body.classList.toggle('mw-compact-header', !!config.customHeader);
@@ -528,7 +535,7 @@
     }
 
     if (pageId === 'statistics') {
-      var key='mwPlaybackStatsV1',data={days:{},tracks:{}};try{data=JSON.parse(localStorage.getItem(key)||'{"days":{},"tracks":{}}');}catch(error){}data.days=data.days||{};data.tracks=data.tracks||{};
+      var key='mwPlaybackStatsV1',data={days:{},tracks:{}};try{data=JSON.parse(storageReadText(key)||'{"days":{},"tracks":{}}');}catch(error){}data.days=data.days||{};data.tracks=data.tracks||{};
       var range='week',metric='minutes',period=create('div','mw-stats-periods'),chart=create('div','mw-stats-chart-card'),summary=create('div','mw-stats-summary'),rankings=create('div','mw-stats-rankings'),friends=create('div','mw-stats-friends'),favorites=create('div','mw-stats-favorites');
       function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
       function draw(){period.replaceChildren();[['week',t('week')],['month',t('month')],['year',t('year')],['all',t('allTime')]].forEach(function(p){period.append(button(p[1],'mw-stats-period'+(range===p[0]?' is-active':''),function(){range=p[0];draw();}));});
@@ -542,7 +549,7 @@
         var bars=create('div','mw-stats-bars'),max=1;chartItems.forEach(function(d){max=Math.max(max,metric==='minutes'?Math.round(d.seconds/60):d.plays);});chartItems.forEach(function(d){var n=metric==='minutes'?Math.round(d.seconds/60):d.plays,col=create('div','mw-stats-bar-column'),bar=create('div','mw-stats-bar');bar.style.height=Math.max(n?8:2,Math.round(n/max*100))+'%';if(!n)bar.classList.add('is-empty');col.append(bar,create('span','mw-stats-bar-label',d.label||d.date.toLocaleDateString(undefined,{weekday:'short'})));bars.append(col);});chart.append(bars);
         var uniqueArtists={};Object.keys(data.tracks).forEach(function(k){var name=(data.tracks[k]||{}).artist;if(name)uniqueArtists[String(name).toLowerCase()]=true;});
         summary.replaceChildren();[[Math.round(seconds/60),t('minutes')],[plays,t('listens')],[Object.keys(uniqueArtists).length,t('artists')]].forEach(function(p){var item=create('div','mw-stats-summary-item');item.append(create('strong','',String(p[0])),create('span','',p[1]));summary.append(item);});
-        var tracks=Object.keys(data.tracks).map(function(k){var x=data.tracks[k];return{key:k,title:x.title||'Без названия',artist:x.artist||'Неизвестный исполнитель',plays:Number(x.plays)||0,seconds:Number(x.seconds)||0};}),history=[];try{history=JSON.parse(localStorage.getItem('myListenedHistory')||'[]');}catch(error){}history.forEach(function(x){var title=String(x.title||'Без названия'),artist=String(x.artist||'Неизвестный исполнитель'),k=(artist+'|'+title).toLowerCase();if(!tracks.some(function(z){return z.key===k;}))tracks.push({key:k,title:title,artist:artist,plays:0,seconds:0});});tracks.sort(function(a,b){return b.plays-a.plays||b.seconds-a.seconds;});
+        var tracks=Object.keys(data.tracks).map(function(k){var x=data.tracks[k];return{key:k,title:x.title||'Без названия',artist:x.artist||'Неизвестный исполнитель',plays:Number(x.plays)||0,seconds:Number(x.seconds)||0};}),history=[];try{history=JSON.parse(storageReadText('myListenedHistory')||'[]');}catch(error){}history.forEach(function(x){var title=String(x.title||'Без названия'),artist=String(x.artist||'Неизвестный исполнитель'),k=(artist+'|'+title).toLowerCase();if(!tracks.some(function(z){return z.key===k;}))tracks.push({key:k,title:title,artist:artist,plays:0,seconds:0});});tracks.sort(function(a,b){return b.plays-a.plays||b.seconds-a.seconds;});
         var artistMap={};tracks.forEach(function(x){if(!artistMap[x.artist])artistMap[x.artist]={name:x.artist,plays:0};artistMap[x.artist].plays+=x.plays;});var topArtists=Object.keys(artistMap).map(function(k){return artistMap[k];}).sort(function(a,b){return b.plays-a.plays;});
         rankings.replaceChildren();function card(label,name,meta){var c=create('div','mw-stats-rank-card');c.append(create('div','mw-stats-rank-label',label));var line=create('div','mw-stats-rank-content');line.append(create('span','mw-stats-avatar',String(name||'—').slice(0,1).toUpperCase()));var cp=create('div','mw-stats-rank-copy');cp.append(create('strong','',name||'—'),create('span','',meta));line.append(cp);c.append(line);return c;}rankings.append(card(t('mostArtist'),topArtists[0]&&topArtists[0].name,topArtists[0]?topArtists[0].plays+' прослуш.':'—'),card(t('mostTrack'),tracks[0]&&tracks[0].title,tracks[0]?tracks[0].artist+' · '+tracks[0].plays:'—'));
         favorites.replaceChildren(create('div','mw-stats-section-label',t('moreFavorites')));var grid=create('div','mw-stats-fav-grid');tracks.slice(0,6).forEach(function(x){var item=create('div','mw-stats-fav-item'),av=create('span','mw-stats-avatar',x.artist.slice(0,1).toUpperCase()),cp=create('div','mw-stats-fav-copy');cp.append(create('strong','',x.artist),create('span','',x.title));item.append(av,cp);grid.append(item);});if(!tracks.length)grid.append(create('div','mw-stats-empty',t('noStats')));favorites.append(grid);friends.replaceChildren(create('strong','',t('withFriends')),create('div','mw-stats-friends-empty',t('friendsEmpty')));
@@ -590,7 +597,7 @@
       });
       row(s, t('saveHistory'), t('saveHistoryDesc'), history);
       var clearButton = button(t('clear'), 'danger', function () {
-        localStorage.setItem('myListenedHistory', '[]');
+        storageWriteText('myListenedHistory', '[]');
         try { listenedHistory = []; renderHistoryShelves(); } catch (error) {}
         log(t('clearHistory'));
         setStatus(t('clearedHistory'));
@@ -724,7 +731,7 @@
     if (pageId === 'logs') {
       var s = section(t('logsSection'), t('logsDesc'));
       var clear = button(t('clearLogs'), 'danger', function () {
-        logs = []; localStorage.setItem('musicWaveSettingsLogs', '[]'); renderPage('logs');
+        logs = []; storageWriteText('musicWaveSettingsLogs', '[]'); renderPage('logs');
       });
       s.append(clear);
       var list = create('div', 'mw-settings-log-list');
@@ -825,7 +832,7 @@
   });
 
   window.addEventListener('musicwave:languagechange', function () {
-    config.language = localStorage.getItem('myMusicLang') || 'ru';
+    config.language = storageReadText('myMusicLang') || 'ru';
     save();
     if (shell && shell.classList.contains('is-open')) {
       var scroll = content.scrollTop;
@@ -873,7 +880,7 @@
     }
   });
 
-  function installPlaybackStatsRecorder(){var el=document.getElementById('audio-player');if(!el||el.dataset.statsRecorder==='ready')return;el.dataset.statsRecorder='ready';var key='mwPlaybackStatsV1',db={days:{},tracks:{}};try{db=JSON.parse(localStorage.getItem(key)||'{"days":{},"tracks":{}}');}catch(e){}db.days=db.days||{};db.tracks=db.tracks||{};var last=null,lastKey='';function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}function info(){var title=(document.getElementById('player-title')||{}).textContent||'',artist=(document.getElementById('player-artist')||{}).textContent||'';title=title.trim();artist=artist.trim();return title?{title:title,artist:artist,key:(artist+'|'+title).toLowerCase()}:null;}function save(){try{localStorage.setItem(key,JSON.stringify(db));}catch(e){}}function day(){var k=today();return db.days[k]||(db.days[k]={seconds:0,plays:0});}function track(x){return db.tracks[x.key]||(db.tracks[x.key]={title:x.title,artist:x.artist,seconds:0,plays:0});}el.addEventListener('play',function(){var x=info();if(!x)return;var isNewTrack=lastKey!==x.key;lastKey=x.key;last=Number(el.currentTime)||0;if(isNewTrack){day().plays++;track(x).plays++;}save();});el.addEventListener('timeupdate',function(){if(el.paused)return;var x=info();if(!x)return;var now=Number(el.currentTime)||0;if(lastKey!==x.key){lastKey=x.key;last=now;return;}if(last!==null){var delta=now-last;if(delta>0&&delta<=8){day().seconds+=delta;track(x).seconds+=delta;save();}}last=now;});['pause','seeking','seeked','ended'].forEach(function(e){el.addEventListener(e,function(){last=null;if(e==='ended')lastKey='';});});}
+  function installPlaybackStatsRecorder(){var el=document.getElementById('audio-player');if(!el||el.dataset.statsRecorder==='ready')return;el.dataset.statsRecorder='ready';var key='mwPlaybackStatsV1',db={days:{},tracks:{}};try{db=JSON.parse(storageReadText(key)||'{"days":{},"tracks":{}}');}catch(e){}db.days=db.days||{};db.tracks=db.tracks||{};var last=null,lastKey='';function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}function info(){var title=(document.getElementById('player-title')||{}).textContent||'',artist=(document.getElementById('player-artist')||{}).textContent||'';title=title.trim();artist=artist.trim();return title?{title:title,artist:artist,key:(artist+'|'+title).toLowerCase()}:null;}function save(){try{storageWriteText(key,JSON.stringify(db));}catch(e){}}function day(){var k=today();return db.days[k]||(db.days[k]={seconds:0,plays:0});}function track(x){return db.tracks[x.key]||(db.tracks[x.key]={title:x.title,artist:x.artist,seconds:0,plays:0});}el.addEventListener('play',function(){var x=info();if(!x)return;var isNewTrack=lastKey!==x.key;lastKey=x.key;last=Number(el.currentTime)||0;if(isNewTrack){day().plays++;track(x).plays++;}save();});el.addEventListener('timeupdate',function(){if(el.paused)return;var x=info();if(!x)return;var now=Number(el.currentTime)||0;if(lastKey!==x.key){lastKey=x.key;last=now;return;}if(last!==null){var delta=now-last;if(delta>0&&delta<=8){day().seconds+=delta;track(x).seconds+=delta;save();}}last=now;});['pause','seeking','seeked','ended'].forEach(function(e){el.addEventListener(e,function(){last=null;if(e==='ended')lastKey='';});});}
 
   window.MusicWaveSettingsState = {
     historyEnabled: config.saveHistory,
