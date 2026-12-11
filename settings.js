@@ -206,7 +206,9 @@
     document.body.classList.toggle('mw-compact-header', !!config.customHeader);
     document.body.classList.toggle('mw-custom-titlebar', !!config.customHeader);
     document.body.classList.toggle('mw-hide-dna', !config.showDNA);
-    if (window.MusicWaveParticles) window.MusicWaveParticles.setEnabled(!!config.waveParticles);
+    if (window.MusicWaveParticles && typeof window.MusicWaveParticles.setEnabled === 'function') {
+      window.MusicWaveParticles.setEnabled(!!config.waveParticles);
+    }
     document.body.classList.toggle('mw-light-theme', config.theme === 'light');
     document.body.dataset.theme = config.theme || 'dark';
     document.body.dataset.headerStyle = config.headerStyle || 'auto';
@@ -811,7 +813,7 @@
     if (!shell) buildShell();
     shell.classList.add('is-open');
     document.body.classList.add('mw-settings-open');
-    renderPage(page || 'appearance');
+    renderPage(page || 'view');
     applyConfig();
   }
 
@@ -877,8 +879,8 @@
     historyEnabled: config.saveHistory,
     autoNext: config.autoNext
   };
-  applyConfig();
+  window.MusicWaveSettings = { open: open, close: close };
+  try { applyConfig(); } catch (error) { console.error('[MASTERPIECE] Settings initialization failed:', error); }
   buildShell();
   installPlaybackStatsRecorder();
-  window.MusicWaveSettings = { open: open, close: close };
 })();
