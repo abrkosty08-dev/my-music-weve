@@ -5,7 +5,8 @@
  */
 const ALLOWED_ORIGINS = new Set([
   "https://abrkosty08-dev.github.io",
-  "https://my-music-weve.vercel.app"
+  "https://my-music-weve.vercel.app",
+  "https://masterpice-git-main-kosty-abr-lp.vercel.app"
 ]);
 
 function setCors(req, res) {
