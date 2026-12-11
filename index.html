@@ -1943,6 +1943,7 @@
         let currentTab = 'all';
         let currentPlayingId = null;
         let playbackRequestId = 0;
+        let cancelPendingMetadataWait = null;
         let localAudioDbPromise = null;
         let searchQuery = '';
         let remoteSearchResults = null;
@@ -3171,8 +3172,66 @@
             return '';
         }
 
+        function waitForAudioMetadata() {
+            if (cancelPendingMetadataWait) cancelPendingMetadataWait();
+
+            return new Promise(function (resolve, reject) {
+                var settled = false;
+
+                function cleanup() {
+                    audio.removeEventListener('loadedmetadata', onLoadedMetadata);
+                    audio.removeEventListener('durationchange', onDurationChange);
+                    audio.removeEventListener('error', onError);
+                    if (cancelPendingMetadataWait === cancel) cancelPendingMetadataWait = null;
+                }
+
+                function finish(ready) {
+                    if (settled) return;
+                    settled = true;
+                    cleanup();
+                    resolve(ready);
+                }
+
+                function onLoadedMetadata() {
+                    if (audio.readyState >= 1) finish(true);
+                }
+
+                function onDurationChange() {
+                    var duration = Number(audio.duration);
+                    if (Number.isFinite(duration) && duration > 0) finish(true);
+                }
+
+                function onError() {
+                    cleanup();
+                    if (settled) return;
+                    settled = true;
+                    reject(audio.error || new Error('Audio metadata could not be loaded.'));
+                }
+
+                function cancel() {
+                    finish(false);
+                }
+
+                cancelPendingMetadataWait = cancel;
+                audio.addEventListener('loadedmetadata', onLoadedMetadata);
+                audio.addEventListener('durationchange', onDurationChange);
+                audio.addEventListener('error', onError);
+
+                // Handle a resource whose metadata was cached before listeners ran.
+                if (audio.readyState >= 1) onLoadedMetadata();
+            });
+        }
+
         async function playSavedItem(item) {
             var requestId = ++playbackRequestId;
+
+            // Stop the previous source immediately so its timeupdate events cannot
+            // overwrite the new track's progress while its URL is being resolved.
+            if (cancelPendingMetadataWait) cancelPendingMetadataWait();
+            audio.pause();
+            audio.removeAttribute('src');
+            audio.load();
+
             currentPlayingId = item.id;
             updateBottomTrackSlot(item);
             setPlayState(false);
@@ -3197,10 +3256,18 @@
                 if (requestId !== playbackRequestId) return;
                 if (!playableUrl) throw new Error('No playable audio source was found.');
 
+                // Wait for this source's metadata before reading its duration or playing.
+                var metadataPromise = waitForAudioMetadata();
+
                 // Keep CORS enabled for MediaElementAudioSourceNode and the equalizer.
                 audio.crossOrigin = 'anonymous';
                 audio.src = playableUrl;
                 audio.load();
+
+                var metadataReady = await metadataPromise;
+                if (!metadataReady || requestId !== playbackRequestId) return;
+
+                updateSeekProgress();
                 await audio.play();
 
                 if (requestId !== playbackRequestId) return;
