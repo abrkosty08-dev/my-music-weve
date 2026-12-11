@@ -37,7 +37,7 @@
   }
 
   var config = readSettings();
-  var activePage = 'appearance';
+  var activePage = 'view';
   var shell;
   var content;
   var pageTitle;
