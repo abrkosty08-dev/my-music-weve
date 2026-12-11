@@ -408,8 +408,8 @@
   }
 
   function renderPage(pageId) {
-    var selectedNavPage = pageId;
     if (pageId === 'appearance') pageId = 'view';
+    var selectedNavPage = pageId;
     if (pageId === 'workshop') pageId = 'themes';
     if (pageId === 'about') pageId = 'whatsNew';
     activePage = selectedNavPage;
