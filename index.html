@@ -1944,6 +1944,7 @@
         let currentPlayingId = null;
         let playbackRequestId = 0;
         let cancelPendingMetadataWait = null;
+        let autoNextTimer = null;
         let localAudioDbPromise = null;
         let searchQuery = '';
         let remoteSearchResults = null;
@@ -3225,6 +3226,12 @@
         async function playSavedItem(item) {
             var requestId = ++playbackRequestId;
 
+            // A manual or automatic track change cancels any pending auto-next.
+            if (autoNextTimer !== null) {
+                clearTimeout(autoNextTimer);
+                autoNextTimer = null;
+            }
+
             // Stop the previous source immediately so its timeupdate events cannot
             // overwrite the new track's progress while its URL is being resolved.
             if (cancelPendingMetadataWait) cancelPendingMetadataWait();
@@ -3291,6 +3298,12 @@
         }
 
         function togglePlayPause() {
+            // User interaction cancels an automatic next-track that has not fired yet.
+            if (autoNextTimer !== null) {
+                clearTimeout(autoNextTimer);
+                autoNextTimer = null;
+            }
+
             if (!isActive) {
                 if (audio.src) {
                     audio.play().then(function () {
@@ -3333,14 +3346,25 @@
         nextTrackBtn.addEventListener('click', () => stepTrack(1));
 
         audio.addEventListener('ended', () => {
+            // Complete the bar at the exact end of the current audio source.
+            updateSeekProgress(true);
+
             if (isRepeat) {
                 audio.currentTime = 0;
+                updateSeekProgress();
                 audio.play().catch(function (error) {
                     console.error('[MusicWave] Repeat playback failed:', error);
                     setPlayState(false);
                 });
             } else if (!window.MusicWaveSettingsState || window.MusicWaveSettingsState.autoNext !== false) {
-                stepTrack(1);
+                setPlayState(false);
+
+                // Let the completed state render before starting and resetting the next track.
+                if (autoNextTimer !== null) clearTimeout(autoNextTimer);
+                autoNextTimer = setTimeout(function () {
+                    autoNextTimer = null;
+                    stepTrack(1);
+                }, 100);
             } else {
                 setPlayState(false);
             }
@@ -3405,27 +3429,30 @@ focusBtn.addEventListener('click', () => {
 
         let lastRenderedPct = -1;
 
-        function updateSeekProgress() {
+        function updateSeekProgress(forceComplete) {
             const duration = Number(audio.duration);
             const currentTime = Number(audio.currentTime) || 0;
             const hasDuration = Number.isFinite(duration) && duration > 0;
+            const displayedTime = forceComplete && hasDuration
+                ? duration
+                : Math.max(0, currentTime);
             const pct = hasDuration
-                ? Math.max(0, Math.min(100, (currentTime / duration) * 100))
+                ? (forceComplete ? 100 : Math.max(0, Math.min(100, (currentTime / duration) * 100)))
                 : 0;
             const roundedPct = Math.round(pct * 10) / 10;
 
-            // Update both the visual bar and the time label from the active audio source.
+            // Drive the fill and elapsed label from the active audio clock.
             seekFill.style.width = roundedPct + '%';
-            playerTime.textContent = formatTime(currentTime) + ' / ' + (hasDuration ? formatTime(duration) : '0:00');
+            playerTime.textContent = formatTime(displayedTime) + ' / ' + (hasDuration ? formatTime(duration) : '0:00');
             seekBar.setAttribute('aria-valuemax', hasDuration ? String(Math.floor(duration)) : '0');
-            seekBar.setAttribute('aria-valuenow', String(Math.floor(currentTime)));
+            seekBar.setAttribute('aria-valuenow', String(Math.floor(displayedTime)));
 
             lastRenderedPct = roundedPct;
         }
 
         // Metadata events set the correct total length as soon as a new song loads.
         ['loadstart', 'loadedmetadata', 'durationchange', 'loadeddata', 'play',
-         'timeupdate', 'seeking', 'seeked', 'pause', 'ended', 'emptied'].forEach(function (eventName) {
+         'timeupdate', 'seeking', 'seeked', 'pause', 'emptied'].forEach(function (eventName) {
             audio.addEventListener(eventName, updateSeekProgress);
         });
 
