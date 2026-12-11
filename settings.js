@@ -389,7 +389,12 @@
   }
 
   function renderPage(pageId) {
-    activePage = pageId;
+    var selectedNavPage = pageId;
+    if (pageId === 'view') pageId = 'appearance';
+    if (pageId === 'player') pageId = 'playback';
+    if (pageId === 'workshop') pageId = 'themes';
+    if (pageId === 'about') pageId = 'whatsNew';
+    activePage = selectedNavPage;
     var labels = {
       appearance:'view', view:'view', general:'general', history:'history', integrations:'integrations',
       playback:'player', player:'player', audio:'audio', miniPlayer:'miniPlayer', plugins:'plugins', updates:'updates', shortcuts:'shortcuts',
@@ -397,7 +402,7 @@
     };
     pageTitle.textContent = t(labels[pageId] || 'general');
     shell.querySelectorAll('[data-settings-page]').forEach(function (item) {
-      item.classList.toggle('is-active', item.dataset.settingsPage === pageId);
+      item.classList.toggle('is-active', item.dataset.settingsPage === selectedNavPage);
     });
     content.replaceChildren();
     statusNode = null;
